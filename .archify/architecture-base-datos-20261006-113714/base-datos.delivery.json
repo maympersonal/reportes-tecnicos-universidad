@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "4c113ef6-6a2c-4a5f-be08-fe2de7ee2fa7",
+  "receiptId": "b18c62de-6fd1-4d15-8c9a-34124d159ecd",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
   "input": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/candidate.json",
   "output": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.html",
   "specification": {
-    "sha256": "3de59a04369e029c409b7dfac26a0f2e3b4f95505eb836dde4c5c0dabd990f6e",
-    "bytes": 9990
+    "sha256": "4954825384022b01d4338ccb100793423bd724beafbf7c3c59fd9f85848df685",
+    "bytes": 41769
   },
   "artifact": {
-    "sha256": "b8ed479fc38574525ee53f1b9e80eeebe29015e4e6ca1baf0ca5256565a089ac",
-    "bytes": 781769
+    "sha256": "2b757ab87d59927db983ee2ced263b5ab5c2d246d2cf25d93fa5534c8e8a0733",
+    "bytes": 785581
   }
 }

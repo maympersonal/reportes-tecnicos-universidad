@@ -15,6 +15,7 @@
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:remove-area-classification": "node prisma/remove-area-classification.mjs",
     "db:reset": "tsx prisma/reset-db.ts",
     "seed": "tsx prisma/seed.ts",
     "seed:demo": "tsx prisma/seed-demo.ts",

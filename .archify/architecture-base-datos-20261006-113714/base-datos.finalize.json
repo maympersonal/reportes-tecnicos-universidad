@@ -5,16 +5,16 @@
   "status": "skipped",
   "type": "architecture",
   "quality": "showcase",
-  "startedAt": "2026-10-06T15:43:49.093Z",
+  "startedAt": "2026-12-05T19:47:58.967Z",
   "specification": {
     "path": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/candidate.json",
-    "sha256": "3de59a04369e029c409b7dfac26a0f2e3b4f95505eb836dde4c5c0dabd990f6e",
-    "bytes": 9990
+    "sha256": "4954825384022b01d4338ccb100793423bd724beafbf7c3c59fd9f85848df685",
+    "bytes": 41769
   },
   "artifact": {
     "path": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.html",
-    "sha256": "b8ed479fc38574525ee53f1b9e80eeebe29015e4e6ca1baf0ca5256565a089ac",
-    "bytes": 781769
+    "sha256": "2b757ab87d59927db983ee2ced263b5ab5c2d246d2cf25d93fa5534c8e8a0733",
+    "bytes": 785581
   },
   "stages": {
     "validate": {
@@ -23,7 +23,7 @@
       "durationMs": null,
       "execution": "embedded-in-deliver",
       "command": [
-        "/home/maym/.local/share/nvm/v26.10.0/bin/node",
+        "/usr/bin/node",
         "/home/maym/.agents/skills/archify/bin/archify.mjs",
         "deliver",
         "architecture",
@@ -32,7 +32,7 @@
         "--quality",
         "showcase",
         "--repo-root",
-        "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad",
+        "/tmp/archify-db-evidence-k7ledn_y",
         "--json"
       ],
       "receipt": {
@@ -40,8 +40,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "3de59a04369e029c409b7dfac26a0f2e3b4f95505eb836dde4c5c0dabd990f6e",
-          "bytes": 9990
+          "sha256": "4954825384022b01d4338ccb100793423bd724beafbf7c3c59fd9f85848df685",
+          "bytes": 41769
         },
         "validation": {
           "checksPassed": 9,
@@ -56,9 +56,9 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 718,
+      "durationMs": 507,
       "command": [
-        "/home/maym/.local/share/nvm/v26.10.0/bin/node",
+        "/usr/bin/node",
         "/home/maym/.agents/skills/archify/bin/archify.mjs",
         "deliver",
         "architecture",
@@ -67,24 +67,24 @@
         "--quality",
         "showcase",
         "--repo-root",
-        "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad",
+        "/tmp/archify-db-evidence-k7ledn_y",
         "--json"
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "4c113ef6-6a2c-4a5f-be08-fe2de7ee2fa7",
+        "receiptId": "b18c62de-6fd1-4d15-8c9a-34124d159ecd",
         "ok": true,
         "command": "deliver",
         "type": "architecture",
         "input": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/candidate.json",
         "output": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.html",
         "specification": {
-          "sha256": "3de59a04369e029c409b7dfac26a0f2e3b4f95505eb836dde4c5c0dabd990f6e",
-          "bytes": 9990
+          "sha256": "4954825384022b01d4338ccb100793423bd724beafbf7c3c59fd9f85848df685",
+          "bytes": 41769
         },
         "artifact": {
-          "sha256": "b8ed479fc38574525ee53f1b9e80eeebe29015e4e6ca1baf0ca5256565a089ac",
-          "bytes": 781769
+          "sha256": "2b757ab87d59927db983ee2ced263b5ab5c2d246d2cf25d93fa5534c8e8a0733",
+          "bytes": 785581
         },
         "validation": {
           "checksPassed": 9,
@@ -96,9 +96,10 @@
         },
         "evidence": {
           "verified": true,
-          "repository": "https://github.com/maympersonal/reportes-tecnicos-universidad",
-          "revision": "90b49853d0d7d1c3de6fd025002880899946459f",
-          "references": 16
+          "repository": "git@github-personal:maympersonal/reportes-tecnicos-universidad.git",
+          "revision": "0b91b8fa94e319a82e4a931f35ef9b91b868e5f2",
+          "references": 15,
+          "linkMode": "local-only"
         },
         "update": {
           "status": "unavailable",
@@ -116,9 +117,9 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 126,
+      "durationMs": 140,
       "command": [
-        "/home/maym/.local/share/nvm/v26.10.0/bin/node",
+        "/usr/bin/node",
         "/home/maym/.agents/skills/archify/bin/archify.mjs",
         "check",
         "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.html",
@@ -128,8 +129,8 @@
         "ok": true,
         "file": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.html",
         "artifact": {
-          "sha256": "b8ed479fc38574525ee53f1b9e80eeebe29015e4e6ca1baf0ca5256565a089ac",
-          "bytes": 781769
+          "sha256": "2b757ab87d59927db983ee2ced263b5ab5c2d246d2cf25d93fa5534c8e8a0733",
+          "bytes": 785581
         },
         "checks": [
           {
@@ -190,22 +191,22 @@
           },
           "metrics": {
             "properCrossings": 0,
-            "resolvedCrossovers": 1,
+            "resolvedCrossovers": 16,
             "ambiguousCorridors": 0,
             "arrowheadCollisions": 0,
             "containerBorderRuns": 0,
             "labelRouteClearanceIssues": 0,
             "labelCanvasOverflowIssues": 0,
-            "minLabelRouteClearance": 15.6,
+            "minLabelRouteClearance": 5,
             "desktopReadabilityIssues": 0,
             "viewportHeightIssues": 0,
-            "minProjectedNodeTextPx": 6.022371364653244,
-            "maxBends": 3,
-            "routesOverSuggestedBends": 3,
-            "maxStretch": 1.923,
-            "routesOverSuggestedStretch": 1,
+            "minProjectedNodeTextPx": 6.143682906688687,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 8,
+            "maxStretch": 2.128,
+            "routesOverSuggestedStretch": 3,
             "minSegmentPx": 24,
-            "minInteriorSegmentPx": 67,
+            "minInteriorSegmentPx": 73,
             "shortSegmentCount": 0,
             "shortEndpointSegmentCount": 0,
             "shortInteriorSegmentCount": 0,
@@ -221,139 +222,525 @@
             "crossings": [
               {
                 "left": {
-                  "id": "reporte_equipo",
-                  "from": "reporte",
-                  "to": "equipo_reporte",
-                  "label": "1:N · CASCADE",
-                  "collectionIndex": 5,
-                  "artifactIndex": 6
+                  "id": "area-user",
+                  "from": "area",
+                  "to": "user",
+                  "label": "1:N · área opcional",
+                  "collectionIndex": 1,
+                  "artifactIndex": 2
                 },
                 "right": {
-                  "id": "reporte_historial",
-                  "from": "reporte",
-                  "to": "historial_estado",
+                  "id": "area-reporte",
+                  "from": "area",
+                  "to": "reporte",
+                  "label": "1:N · RESTRICT",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "point": [
+                  495,
+                  233.00000000000003
+                ],
+                "sharedNode": "area"
+              },
+              {
+                "left": {
+                  "id": "area-reporte",
+                  "from": "area",
+                  "to": "reporte",
+                  "label": "1:N · RESTRICT",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "right": {
+                  "id": "user-tipo-tarea",
+                  "from": "user",
+                  "to": "tipo_tarea",
+                  "label": "1:N · creador opcional",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "point": [
+                  709.9999999999999,
+                  233.00000000000003
+                ]
+              },
+              {
+                "left": {
+                  "id": "user-notificaciones",
+                  "from": "user",
+                  "to": "notificacion",
                   "label": "1:N · CASCADE",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "right": {
+                  "id": "reporte-aviso",
+                  "from": "reporte",
+                  "to": "notificacion",
+                  "label": "Referencia de texto · sin FK",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  319.99999999999994,
+                  626
+                ],
+                "sharedNode": "notificacion"
+              },
+              {
+                "left": {
+                  "id": "user-archivo",
+                  "from": "user",
+                  "to": "archivo",
+                  "label": "1:N · autor opcional",
                   "collectionIndex": 7,
                   "artifactIndex": 8
                 },
+                "right": {
+                  "id": "user-historial",
+                  "from": "user",
+                  "to": "historial",
+                  "label": "Participación 1:N / N:M",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
                 "point": [
-                  695,
-                  405.00000000000006
+                  488,
+                  536.5
+                ],
+                "sharedNode": "user"
+              },
+              {
+                "left": {
+                  "id": "user-archivo",
+                  "from": "user",
+                  "to": "archivo",
+                  "label": "1:N · autor opcional",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "right": {
+                  "id": "user-tipo-equipo",
+                  "from": "user",
+                  "to": "tipo_equipo",
+                  "label": "1:N · creador opcional",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "point": [
+                  488,
+                  484
+                ],
+                "sharedNode": "user"
+              },
+              {
+                "left": {
+                  "id": "user-archivo",
+                  "from": "user",
+                  "to": "archivo",
+                  "label": "1:N · autor opcional",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "right": {
+                  "id": "reporte-aviso",
+                  "from": "reporte",
+                  "to": "notificacion",
+                  "label": "Referencia de texto · sin FK",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  488,
+                  626
+                ]
+              },
+              {
+                "left": {
+                  "id": "user-historial",
+                  "from": "user",
+                  "to": "historial",
+                  "label": "Participación 1:N / N:M",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "right": {
+                  "id": "user-tipo-equipo",
+                  "from": "user",
+                  "to": "tipo_equipo",
+                  "label": "1:N · creador opcional",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "point": [
+                  474,
+                  484
+                ],
+                "sharedNode": "user"
+              },
+              {
+                "left": {
+                  "id": "user-historial",
+                  "from": "user",
+                  "to": "historial",
+                  "label": "Participación 1:N / N:M",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "right": {
+                  "id": "reporte-archivo",
+                  "from": "reporte",
+                  "to": "archivo",
+                  "label": "1:N · CASCADE",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "point": [
+                  776,
+                  622
+                ]
+              },
+              {
+                "left": {
+                  "id": "user-historial",
+                  "from": "user",
+                  "to": "historial",
+                  "label": "Participación 1:N / N:M",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "right": {
+                  "id": "reporte-equipo",
+                  "from": "reporte",
+                  "to": "equipo",
+                  "label": "1:N · CASCADE",
+                  "collectionIndex": 13,
+                  "artifactIndex": 14
+                },
+                "point": [
+                  796.7999999999998,
+                  695
+                ]
+              },
+              {
+                "left": {
+                  "id": "user-historial",
+                  "from": "user",
+                  "to": "historial",
+                  "label": "Participación 1:N / N:M",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "right": {
+                  "id": "contador-codigo",
+                  "from": "contador",
+                  "to": "reporte",
+                  "label": "Código anual · sin FK",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "point": [
+                  765.6,
+                  536.5
+                ]
+              },
+              {
+                "left": {
+                  "id": "user-historial",
+                  "from": "user",
+                  "to": "historial",
+                  "label": "Participación 1:N / N:M",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "right": {
+                  "id": "reporte-aviso",
+                  "from": "reporte",
+                  "to": "notificacion",
+                  "label": "Referencia de texto · sin FK",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  690.2333333333333,
+                  536.5
+                ]
+              },
+              {
+                "left": {
+                  "id": "user-tipo-equipo",
+                  "from": "user",
+                  "to": "tipo_equipo",
+                  "label": "1:N · creador opcional",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "right": {
+                  "id": "reporte-aviso",
+                  "from": "reporte",
+                  "to": "notificacion",
+                  "label": "Referencia de texto · sin FK",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  346,
+                  626
+                ]
+              },
+              {
+                "left": {
+                  "id": "reporte-archivo",
+                  "from": "reporte",
+                  "to": "archivo",
+                  "label": "1:N · CASCADE",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "right": {
+                  "id": "contador-codigo",
+                  "from": "contador",
+                  "to": "reporte",
+                  "label": "Código anual · sin FK",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "point": [
+                  916.0000000000001,
+                  483.99999999999994
                 ],
                 "sharedNode": "reporte"
-              }
-            ],
-            "crowdedSides": [
+              },
               {
-                "node": "auth_user",
-                "label": "User",
-                "side": "left",
-                "relationships": 6,
-                "sidePx": 86,
-                "neededPx": 102
+                "left": {
+                  "id": "reporte-archivo",
+                  "from": "reporte",
+                  "to": "archivo",
+                  "label": "1:N · CASCADE",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "right": {
+                  "id": "reporte-aviso",
+                  "from": "reporte",
+                  "to": "notificacion",
+                  "label": "Referencia de texto · sin FK",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  689.4727272727018,
+                  622
+                ],
+                "sharedNode": "reporte"
+              },
+              {
+                "left": {
+                  "id": "tipo-equipo-registro",
+                  "from": "tipo_equipo",
+                  "to": "equipo",
+                  "label": "1:N · tipo opcional",
+                  "collectionIndex": 14,
+                  "artifactIndex": 15
+                },
+                "right": {
+                  "id": "contador-codigo",
+                  "from": "contador",
+                  "to": "reporte",
+                  "label": "Código anual · sin FK",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "point": [
+                  765.6,
+                  1015
+                ]
+              },
+              {
+                "left": {
+                  "id": "contador-codigo",
+                  "from": "contador",
+                  "to": "reporte",
+                  "label": "Código anual · sin FK",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "right": {
+                  "id": "reporte-aviso",
+                  "from": "reporte",
+                  "to": "notificacion",
+                  "label": "Referencia de texto · sin FK",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "point": [
+                  765.5999999999999,
+                  528.9999999999999
+                ],
+                "sharedNode": "reporte"
               }
             ],
             "detours": [
               {
                 "relationship": {
-                  "id": "reporte_historial",
-                  "from": "reporte",
-                  "to": "historial_estado",
-                  "label": "1:N · CASCADE",
-                  "collectionIndex": 7,
-                  "artifactIndex": 8
+                  "id": "area-reporte",
+                  "from": "area",
+                  "to": "reporte",
+                  "label": "1:N · RESTRICT",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
                 },
                 "bends": 3,
-                "stretch": 1.17
+                "stretch": 1
               },
               {
                 "relationship": {
-                  "id": "user_reporte",
-                  "from": "auth_user",
-                  "to": "reporte",
-                  "label": "1:N · creador PROTECT / técnico SET_NULL",
-                  "collectionIndex": 12,
-                  "artifactIndex": 13
+                  "id": "user-historial",
+                  "from": "user",
+                  "to": "historial",
+                  "label": "Participación 1:N / N:M",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
                 },
                 "bends": 3,
-                "stretch": 1.923,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "id": "user-tipo-equipo",
+                  "from": "user",
+                  "to": "tipo_equipo",
+                  "label": "1:N · creador opcional",
+                  "collectionIndex": 10,
+                  "artifactIndex": 11
+                },
+                "bends": 3,
+                "stretch": 1.07,
                 "directCorridorBlockers": [
                   {
-                    "id": "historial_estado",
-                    "label": "HistorialEstado",
+                    "id": "archivo",
+                    "label": "ArchivoReporte",
                     "box": [
-                      920,
-                      300,
-                      220,
-                      76
+                      370,
+                      650,
+                      250,
+                      90
                     ]
                   }
                 ]
               },
               {
                 "relationship": {
-                  "id": "user_archivo",
-                  "from": "auth_user",
-                  "to": "archivo_reporte",
-                  "label": "1:N · subido_por · SET_NULL",
+                  "id": "reporte-archivo",
+                  "from": "reporte",
+                  "to": "archivo",
+                  "label": "1:N · CASCADE",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "bends": 3,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "id": "reporte-equipo",
+                  "from": "reporte",
+                  "to": "equipo",
+                  "label": "1:N · CASCADE",
                   "collectionIndex": 13,
                   "artifactIndex": 14
                 },
+                "bends": 4,
+                "stretch": 1.485
+              },
+              {
+                "relationship": {
+                  "id": "reincidencia",
+                  "from": "reporte",
+                  "to": "reporte",
+                  "label": "1:N · reincidencias",
+                  "collectionIndex": 15,
+                  "artifactIndex": 16
+                },
                 "bends": 3,
+                "stretch": 2.128
+              },
+              {
+                "relationship": {
+                  "id": "contador-codigo",
+                  "from": "contador",
+                  "to": "reporte",
+                  "label": "Código anual · sin FK",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "bends": 4,
+                "stretch": 1.417
+              },
+              {
+                "relationship": {
+                  "id": "reporte-aviso",
+                  "from": "reporte",
+                  "to": "notificacion",
+                  "label": "Referencia de texto · sin FK",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "bends": 4,
                 "stretch": 1
               }
             ]
           },
           "leadingSpace": {
             "measured": true,
-            "emptyTopPx": 0,
-            "emptyTopRatio": 0,
-            "occupiedTop": 0,
+            "emptyTopPx": 70,
+            "emptyTopRatio": 0.051,
+            "occupiedTop": 70,
             "viewBoxTop": 0,
-            "canvasHeight": 808,
-            "typicalNodeHeight": 76,
+            "canvasHeight": 1378,
+            "typicalNodeHeight": 90,
             "reviewSuggested": false
           },
           "desktopReadability": {
-            "budgetBasis": "recognized-declared-wide",
+            "budgetBasis": "legacy-930",
             "readerContract": "declared-wide-v1",
-            "availableDiagramWidth": 1346,
-            "actualBudgetPx": 1346,
-            "actualReaderWidth": 1376,
-            "desiredReaderWidth": 1706.25,
-            "viewportCap": 1376,
-            "limit": "viewport-cap",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
             "requestedTargetPx": 7.5,
             "requestedTargetMet": false,
             "hardFloorPx": 6,
             "hardFloorMet": true,
             "minimumOwner": {
               "kind": "edge",
-              "id": "tipoarea_area",
-              "from": "tipo_area",
-              "to": "area"
+              "id": "area-ubicacion",
+              "from": "area",
+              "to": "ubicacion"
             },
             "minimumSourceTextPx": 8,
-            "minimumProjectedTextPx": 6.022371364653244,
-            "semanticTextCount": 41
+            "minimumProjectedTextPx": 6.143682906688687,
+            "semanticTextCount": 42
           },
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "4c113ef6-6a2c-4a5f-be08-fe2de7ee2fa7"
+        "deliveryReceiptId": "b18c62de-6fd1-4d15-8c9a-34124d159ecd"
       }
     },
     "browser-check": {
       "status": "skipped",
       "exitCode": 2,
-      "durationMs": 14,
+      "durationMs": 15,
       "command": [
-        "/home/maym/.local/share/nvm/v26.10.0/bin/node",
+        "/usr/bin/node",
         "/home/maym/.agents/skills/archify/bin/archify.mjs",
         "browser-check",
         "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.html",
         "--json",
-        "--require-provenance"
+        "--require-provenance",
+        "--out-dir",
+        "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/update-prisma-r2"
       ],
       "execution": "in-process",
       "receipt": {
@@ -364,11 +751,11 @@
         "status": "skipped",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "4c113ef6-6a2c-4a5f-be08-fe2de7ee2fa7",
+        "deliveryReceiptId": "b18c62de-6fd1-4d15-8c9a-34124d159ecd",
         "artifact": {
           "path": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.html",
-          "sha256": "b8ed479fc38574525ee53f1b9e80eeebe29015e4e6ca1baf0ca5256565a089ac",
-          "bytes": 781769
+          "sha256": "2b757ab87d59927db983ee2ced263b5ab5c2d246d2cf25d93fa5534c8e8a0733",
+          "bytes": 785581
         },
         "state": {
           "detail": "read",
@@ -418,6 +805,7 @@
           "contactSheet": null
         },
         "sidecars": {
+          "directory": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/update-prisma-r2",
           "receipt": "base-datos.browser-check.json",
           "files": []
         },
@@ -444,20 +832,22 @@
   "evidence": {
     "receipt": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.finalize.json",
     "summaryReceipt": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.finalize-summary.json",
-    "browserCheckReceipt": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/base-datos.browser-check.json"
+    "browserCheckReceipt": "/home/maym/Documentos/Nodo/reportes-tecnicos-universidad/.archify/architecture-base-datos-20261006-113714/update-prisma-r2/base-datos.browser-check.json"
   },
   "visualReview": "not-requested",
   "failedStage": "browser-check",
-  "finishedAt": "2026-10-06T15:43:50.076Z",
-  "durationMs": 982,
+  "finishedAt": "2026-12-05T19:47:59.753Z",
+  "durationMs": 786,
   "update": {
-    "status": "current",
+    "status": "update_available",
     "installedVersion": "3.0.1",
-    "availableVersion": "3.0.1",
-    "releaseNotes": null,
-    "checkedAt": "2026-10-06T15:41:29.146Z",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "checkedAt": "2026-12-05T19:45:31.437Z",
     "source": "cache",
-    "noticeRequired": false,
-    "noticeText": null
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.0.1 → 3.3.4. A previous check at 2026-12-05T19:45:31.437Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. The installed Skill has not changed; ask to snooze or ignore this reminder.",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
   }
 }

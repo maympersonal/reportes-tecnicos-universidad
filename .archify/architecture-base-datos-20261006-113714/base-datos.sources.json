@@ -1,0 +1,34 @@
+{
+  "purpose": "Instantánea local de fuentes actuales, incluidos cambios sin commit. No es un commit del repositorio de la aplicación.",
+  "upstreamRevision": "cf78cb8ec254461acee9abe42817a7b15ad300d9",
+  "snapshotRevision": "0b91b8fa94e319a82e4a931f35ef9b91b868e5f2",
+  "origin": "git@github-personal:maympersonal/reportes-tecnicos-universidad.git",
+  "changedPaths": [
+    " M GUIA-INSTALACION.md",
+    " M db/custom.db",
+    " M next-env.d.ts",
+    " M package.json",
+    " M prisma/README.md",
+    " M prisma/schema.prisma",
+    " M scripts/browser/estadisticas-ranking.mjs",
+    " M scripts/tests/estadisticas-operativas.test.mjs",
+    " M scripts/tests/prisma-scripts.test.mjs",
+    " M scripts/tests/tecnicos-reportes.test.mjs",
+    " M scripts/wipe-and-bootstrap.ts",
+    " M src/app/api/areas/route.ts",
+    " D src/app/api/tipos-area/route.ts",
+    " M src/lib/bootstrap.ts",
+    " M src/lib/constants.ts",
+    " M src/lib/hooks.ts",
+    "?? .archify/architecture-base-datos-20261006-113714/base-datos.sources.bundle",
+    "?? prisma/remove-area-classification.mjs",
+    "?? scripts/tests/area-classification.test.mjs"
+  ],
+  "files": {
+    "prisma/schema.prisma": "8c994267acd622e76a95b1030af08faa3d58f1569c369d21219afc691cd3b178",
+    "src/lib/codigo-reporte.ts": "75a4fc45e357e51282d855b10e4caa59f93decc0b7e4031e9fc2fdfd292139b0",
+    "src/lib/db.ts": "63f6b49e46fe8b1fe3ca0e8d56e7107accb82eea07d1678c2adfc59db1e5514a",
+    "src/app/api/reportes/route.ts": "3b0fcd121f6d9dd6e25aafb888ac008dd260755d76e6e033a2f14837ffbed546",
+    "src/app/api/reportes/[id]/subir-archivo/route.ts": "582ef70bf7c3c7308dbf77f3c68324e56d68289ca909ef72bb68f5d8fb25baf6"
+  }
+}

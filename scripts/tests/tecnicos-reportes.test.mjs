@@ -28,8 +28,7 @@ test("asignación múltiple con Prisma y SQLite: persistencia, permisos, notific
     await db.user.create({ data: { id, name: id, role, activo, username: id, email: `${id}@example.invalid`, password: "private-hash" } })
     await db.session.create({ data: { token: id, userId: id, expiresAt: new Date(Date.now() + 60_000) } })
   }
-  await db.tipoArea.create({ data: { id: "tipo-area", nombre: "TI" } })
-  await db.area.create({ data: { id: "area", nombre: "Área", tipoAreaId: "tipo-area" } })
+  await db.area.create({ data: { id: "area", nombre: "Área" } })
   await db.tipoTarea.create({ data: { id: "tipo", codigo: "tipo", nombre: "Tipo" } })
 
   // Ejecuta los módulos de producción; solo adapta la respuesta HTTP a Request/Response estándar.
@@ -54,6 +53,7 @@ test("asignación múltiple con Prisma y SQLite: persistencia, permisos, notific
     listExcel: "src/app/api/exportar/reportes/excel/route.ts",
     erase: "src/app/api/auth/me/eliminar/route.ts",
     candidates: "src/app/api/tecnicos/route.ts",
+    areas: "src/app/api/areas/route.ts",
   }
   const resolve = (name) => { assert.ok(modules[name], name); return modules[name] }
   for (const [name, file] of Object.entries(files)) {
@@ -84,6 +84,13 @@ test("asignación múltiple con Prisma y SQLite: persistencia, permisos, notific
   const notified = async (id) => (await db.notificacion.findMany({ where: { reporteId: id } })).map((n) => n.usuarioId).sort()
   const clearNotifications = () => db.notificacion.deleteMany()
   let id
+
+  await t.test("catálogo de áreas por nombre sin clasificación y solo activas", async () => {
+    await db.area.create({ data: { id: "inactive-area", nombre: "Inactiva", activo: false } })
+    const response = await call("areas", "GET")
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), { items: [{ id: "area", nombre: "Área", responsable: null }] })
+  })
 
   await t.test("crea, deduplica y devuelve todos los técnicos sin datos privados", async () => {
     const response = await call("collection", "POST", { ...base, tecnicosAsignadosIds: ["ana", "bea", "ana"] })

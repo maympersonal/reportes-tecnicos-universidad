@@ -14,6 +14,35 @@ administrador definido en `src/lib/constants.ts`, las dos áreas institucionales
 y los catálogos faltantes. Conserva registros, contraseñas y estados existentes.
 El inicio de sesión también invoca esta inicialización. Las tablas deben existir antes.
 
+## Áreas sin clasificación
+
+`Area` se identifica por su nombre único. Ya no existe el catálogo `TipoArea` ni
+el campo `tipoAreaId`. Se mantienen el identificador, responsable, estado activo
+y las relaciones de cada área con usuarios, ubicaciones y reportes. El endpoint
+`GET /api/areas` devuelve `id`, `nombre` y `responsable`; se retira `/api/tipos-area`.
+
+Para actualizar una base existente, detén el servidor y ejecuta con Node.js 22.13
+o posterior:
+
+```bash
+npm run db:remove-area-classification
+npm run db:generate
+```
+
+La migración usa `DATABASE_URL` (la variable de entorno tiene prioridad sobre
+`.env`), guarda una copia SQLite consistente en `db/backups/` si la base está
+en `db/`, y elimina la clasificación en una transacción. Conserva los IDs y
+comprueba las claves foráneas antes de confirmar; ante un error revierte los
+cambios. Puede ejecutarse de nuevo sin modificar una base ya migrada. No usa
+`db:reset` ni requiere aceptar otras pérdidas de datos de `db:push`.
+
+Después reinicia el servidor; en producción, recompila con `npm run build`.
+Las instalaciones nuevas siguen usando `db:push` y `seed` como se indica arriba.
+El diagrama actualizado está en
+[base-datos.html](../.archify/architecture-base-datos-20261006-113714/base-datos.html).
+Representa los modelos y relaciones de `prisma/schema.prisma`; sus fuentes se
+conservan como una instantánea local junto al gráfico.
+
 ## Actualización del contador de reportes
 
 Después de actualizar el código, ejecuta `npm run db:push` y `npm run db:generate`

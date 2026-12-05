@@ -49,7 +49,7 @@ await call('script.addPreloadScript',{functionDeclaration:`() => {
    data={item:window.testReport};
   }
   else if(url==='/api/tecnicos') data={items:ranking};
-  else if(url==='/api/areas') data={items:[{id:'area',nombre:'Área',tipoAreaId:'ta'}]};
+  else if(url==='/api/areas') data={items:[{id:'area',nombre:'Área',responsable:null}]};
   else if(url==='/api/tipos-tarea') data={items:[{id:'tipo',codigo:'RED',nombre:'Red'}]};
   else if(url.includes('ranking')) data={items:window.testRenderFailure ? {} : ranking};
   else if(url.includes('operativas')) data={

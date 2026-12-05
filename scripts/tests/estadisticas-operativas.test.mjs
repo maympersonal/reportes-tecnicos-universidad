@@ -105,8 +105,7 @@ test("API y SQLite: participación, recurrencia, permisos, reaperturas y Excel",
     await db.user.create({ data: { id, username: id, name: id, email: `${id}@example.invalid`, password: "hash", role, activo } })
     await db.session.create({ data: { token: id, userId: id, expiresAt: new Date(Date.now() + 120000) } })
   }
-  await db.tipoArea.create({ data: { id: "ta", nombre: "Tipo" } })
-  await db.area.create({ data: { id: "area", nombre: "Área", tipoAreaId: "ta" } })
+  await db.area.create({ data: { id: "area", nombre: "Área" } })
   await db.tipoTarea.create({ data: { id: "tipo", codigo: "RED", nombre: "Red" } })
   const modules = { "@/lib/db": mock({ db }), crypto: mock(crypto), xlsx: mock(XLSX), jspdf: mock(jsPDF), "jspdf-autotable": mock({ default: autoTable }), "next/server": mock({ NextRequest: Request, NextResponse: Response }) }
   const loadModule = async (name) => {

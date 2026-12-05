@@ -174,6 +174,13 @@ DATABASE_URL="file:../db/custom.db"
 
 ### 5.2 Crear las tablas
 
+Si actualizas una base existente que todavía tiene `TipoArea`, detén la app y
+ejecuta primero `npm run db:remove-area-classification` y `npm run db:generate`
+con Node.js 22.13 o posterior. La migración guarda una copia de seguridad y
+conserva las áreas, usuarios y reportes. Consulta [Áreas sin clasificación](prisma/README.md#áreas-sin-clasificación).
+
+Para una instalación nueva:
+
 ```bash
 bun run db:push
 bun run seed

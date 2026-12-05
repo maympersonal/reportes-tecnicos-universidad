@@ -102,13 +102,6 @@ export const TIPOS_TAREA_DEFAULT = [
   { codigo: "otros", nombre: "Otros" },
 ]
 
-export const TIPOS_AREA_DEFAULT = [
-  { nombre: "Académica", descripcion: "Áreas académicas y de docencia" },
-  { nombre: "Administrativa", descripcion: "Áreas administrativas" },
-  { nombre: "TI", descripcion: "Tecnologías de la información" },
-  { nombre: "Servicios", descripcion: "Servicios generales" },
-]
-
 // Tipos de equipo por defecto
 export const TIPOS_EQUIPO_DEFAULT = [
   "PC de escritorio",

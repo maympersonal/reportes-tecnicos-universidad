@@ -112,7 +112,7 @@ export function useAreas() {
     queryKey: ["areas", user?.id],
     queryFn: ({ signal }) =>
       apiFetch<{
-        items: { id: string; nombre: string; tipoAreaId: string; tipoAreaNombre: string | null; responsable: string | null }[]
+        items: { id: string; nombre: string; responsable: string | null }[]
       }>(`/areas`, { signal }),
   })
 }

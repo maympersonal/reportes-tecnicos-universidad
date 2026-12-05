@@ -16,8 +16,8 @@ const sources = Object.fromEntries(await Promise.all([
 
 // Doble de almacenamiento con unicidad y rollback para probar la lógica sin Prisma instalado.
 function database() {
-  const rows = Object.fromEntries(["user", "tipoArea", "area", "tipoTarea", "tipoEquipo", "reporte"].map((name) => [name, []]))
-  const unique = { user: ["id", "username", "email"], tipoArea: ["nombre"], area: ["nombre"], tipoTarea: ["codigo"], tipoEquipo: ["nombre"], reporte: ["codigo"] }
+  const rows = Object.fromEntries(["user", "area", "tipoTarea", "tipoEquipo", "reporte"].map((name) => [name, []]))
+  const unique = { user: ["id", "username", "email"], area: ["nombre"], tipoTarea: ["codigo"], tipoEquipo: ["nombre"], reporte: ["codigo"] }
   const db = { transactions: 0, fail: false, rows }
   const matches = (record, where = {}) => Object.entries(where).every(([key, value]) => record[key] === value)
   for (const name of Object.keys(rows)) {
@@ -97,6 +97,7 @@ test("seed completa catálogos parciales sin alterar usuarios, estados ni report
   const db = database()
   db.rows.user.push({ id: "real-admin", role: "superadmin", password: "custom-password", activo: false })
   db.rows.tipoTarea.push({ id: "task", codigo: "otros", nombre: "Personalizado", activo: false })
+  db.rows.area.push({ id: "existing-area", nombre: "Dirección de Innovación Digital", responsable: "Responsable editado", activo: false })
   db.rows.reporte.push({ id: "real-report", codigo: "RPT-2026-0001", descripcion: "Conservar" })
   assert.equal(await load(db, "prisma/seed.ts"), 0)
   const snapshot = structuredClone(db.rows)
@@ -112,6 +113,9 @@ test("seed completa catálogos parciales sin alterar usuarios, estados ni report
   assert.equal(db.rows.tipoTarea.length, 8)
   assert.equal(db.rows.tipoEquipo.length, 15)
   assert.equal(db.rows.area.length, 2)
+  assert.equal(db.rows.area[0].id, "existing-area")
+  assert.equal(db.rows.area[0].responsable, "Responsable editado")
+  assert.equal(db.rows.area[0].activo, false)
   assert.equal(db.rows.reporte[0].descripcion, "Conservar")
 })
 

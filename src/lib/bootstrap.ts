@@ -1,7 +1,7 @@
 import { db } from "@/lib/db"
 import { hashPassword } from "@/lib/auth"
 import {
-  ADMIN_DEFAULT, TIPOS_TAREA_DEFAULT, TIPOS_AREA_DEFAULT, TIPOS_EQUIPO_DEFAULT,
+  ADMIN_DEFAULT, TIPOS_TAREA_DEFAULT, TIPOS_EQUIPO_DEFAULT,
 } from "@/lib/constants"
 
 let initialization: Promise<void> | undefined
@@ -36,20 +36,15 @@ async function initialize() {
       })
     }
 
-    // update vacío conserva nombres editados, descripciones y estados existentes.
-    for (const tipo of TIPOS_AREA_DEFAULT) {
-      await tx.tipoArea.upsert({ where: { nombre: tipo.nombre }, create: tipo, update: {} })
-    }
-
+    // update vacío conserva responsables y estados existentes.
     const areas = [
-      { nombre: "Dirección de Innovación Digital", tipo: "TI", responsable: "Director DID" },
-      { nombre: "Dirección de Servicios Tecnológicos", tipo: "Administrativa", responsable: "Director DST" },
+      { nombre: "Dirección de Innovación Digital", responsable: "Director DID" },
+      { nombre: "Dirección de Servicios Tecnológicos", responsable: "Director DST" },
     ]
-    for (const { tipo, ...area } of areas) {
-      const tipoArea = await tx.tipoArea.findUniqueOrThrow({ where: { nombre: tipo } })
+    for (const area of areas) {
       await tx.area.upsert({
         where: { nombre: area.nombre },
-        create: { ...area, tipoAreaId: tipoArea.id },
+        create: area,
         update: {},
       })
     }

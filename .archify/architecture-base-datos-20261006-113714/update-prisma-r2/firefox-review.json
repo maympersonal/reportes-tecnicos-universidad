@@ -1,0 +1,90 @@
+{
+  "browser": "Firefox / WebDriver BiDi",
+  "scope": "Supplemental check; does not replace Archify Chrome browser-check",
+  "artifactSha256": "2b757ab87d59927db983ee2ced263b5ab5c2d246d2cf25d93fa5534c8e8a0733",
+  "checks": [
+    {
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1428,
+      "scrollHeight": 2281,
+      "lang": "es",
+      "nodeReferences": 24
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1428,
+      "scrollHeight": 2295,
+      "lang": "es",
+      "nodeReferences": 24
+    },
+    {
+      "theme": "light",
+      "width": 1600,
+      "height": 1000,
+      "scrollWidth": 1588,
+      "scrollHeight": 2307,
+      "lang": "es",
+      "nodeReferences": 24
+    },
+    {
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000,
+      "scrollWidth": 1588,
+      "scrollHeight": 2307,
+      "lang": "es",
+      "nodeReferences": 24
+    },
+    {
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1908,
+      "scrollHeight": 2307,
+      "lang": "es",
+      "nodeReferences": 24
+    },
+    {
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1908,
+      "scrollHeight": 2307,
+      "lang": "es",
+      "nodeReferences": 24
+    },
+    {
+      "theme": "light",
+      "width": 2048,
+      "height": 1320,
+      "scrollWidth": 2036,
+      "scrollHeight": 2343,
+      "lang": "es",
+      "nodeReferences": 24
+    },
+    {
+      "theme": "dark",
+      "width": 2048,
+      "height": 1320,
+      "scrollWidth": 2036,
+      "scrollHeight": 2387,
+      "lang": "es",
+      "nodeReferences": 24
+    }
+  ],
+  "visualReview": "passed",
+  "inspectedCaptures": [
+    "firefox-1440-light.png",
+    "firefox-2048-dark.png"
+  ],
+  "observations": [
+    "Etiquetas y tarjetas contenidas en sus bloques en las capturas inspeccionadas.",
+    "Sin desbordamiento horizontal en las ocho combinaciones de tamaño y tema; la página utiliza desplazamiento vertical.",
+    "Las relaciones que se cruzan usan saltos visuales; los colores distinguen usuarios, vínculos lógicos y relaciones del dominio."
+  ],
+  "modelCount": 12
+}

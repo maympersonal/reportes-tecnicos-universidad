@@ -48,18 +48,9 @@ model Session {
   @@index([userId])
 }
 
-model TipoArea {
-  id          String   @id @default(cuid())
-  nombre      String   @unique
-  descripcion String?
-  areas       Area[]
-}
-
 model Area {
   id           String    @id @default(cuid())
   nombre       String    @unique
-  tipoAreaId   String
-  tipoArea     TipoArea  @relation(fields: [tipoAreaId], references: [id])
   responsable  String?
   activo       Boolean   @default(true)
   ubicaciones  Ubicacion[]
