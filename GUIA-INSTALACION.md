@@ -245,10 +245,16 @@ La aplicación es **creada y administrada por la Dirección de Innovación Digit
 | `demo.tec2` (Luis Fernández) | `Temporal2026!` | Técnico de Redes | Servicios Tecnológicos | Igual que tec1 |
 | `demo.tec3` (María López) | `Temporal2026!` | Técnica de Software | Servicios Tecnológicos | Igual que tec1 |
 | `demo.tec4` (José Ramírez) | `Temporal2026!` | Soporte General | Servicios Tecnológicos | Igual que tec1 |
-| `demo.auditor` (Patricia Díaz) | `Temporal2026!` | Auditor | Servicios Tecnológicos | Solo lectura de todo + exportar informes |
+| `demo.auditor` (Patricia Díaz) | `Temporal2026!` | Auditor | Servicios Tecnológicos | Ver, crear y editar reportes; asignar técnicos o asignarse a sí mismo; exportar informes |
 
 **Consejo de prueba:** entra como `demo.admin` para administrar, como `demo.tec1` para sentir el flujo del
-técnico, y como `demo.auditor` para ver el modo supervisión.
+técnico, y como `demo.auditor` para supervisar, crear, editar y asignar reportes.
+
+Solo el administrador puede crear y eliminar cuentas, incluso si otro usuario tiene permisos personalizados de gestión. Técnicos y auditores no pueden eliminar su propia cuenta.
+
+Cuando un técnico crea un reporte, queda asignado automáticamente a él. Si tiene permiso para asignar técnicos, puede cambiar esa selección antes de guardar.
+
+El auditor puede asignar técnicos activos y añadir su propia cuenta a un reporte. No puede asignar a otros auditores. Conserva la consulta de todos los reportes, estadísticas, ranking y exportaciones; cambiar estados y eliminar reportes requieren permisos adicionales.
 
 El rol `admin` tiene todos los permisos. Los permisos personalizados de técnicos
 y auditores reemplazan los permisos predeterminados de su rol. Al actualizar
@@ -258,19 +264,15 @@ cambiar el usuario ni la contraseña: las cuentas existentes conservan su acceso
 ### 8.1 Gestión de usuarios (solo admin)
 
 Desde la vista **Usuarios** (sidebar → Administración), el admin gestiona manualmente todas las
-cuentas: crear usuario, editar cargo, restablecer contraseña (revoca las sesiones del usuario),
-activar/desactivar y eliminar con anonimización. Los técnicos y auditores **no se crean ni
+cuentas: crear usuario, editar cargo, restablecer contraseña y activar/desactivar cuentas. La baja conserva el historial de reportes y elimina las sesiones del usuario. Los técnicos y auditores **no se crean ni
 sincronizan desde el LDAP universitario**: viven en la base local del servidor designado.
 
-### 8.2 Derecho al olvido (eliminación de cuenta con aprobación)
+### 8.2 Baja de cuentas
 
-1. El técnico o auditor pulsa **“Eliminar cuenta”** en el sidebar y envía su solicitud con un motivo.
-2. El admin la recibe como notificación y la revisa en **Usuarios → Solicitudes de baja**.
-3. Antes de aprobar, puede descargar la **copia de datos** del solicitante (JSON con sus reportes
-   completos y estadísticas). Al aprobar, el sistema además guarda automáticamente un respaldo en
-   `db/backups/respaldo-<usuario>-<fecha>.json`.
-4. Al aprobarse: la cuenta se anonimiza, se desactiva y sus sesiones/notificaciones se borran. Al
-   rechazarse: el usuario continúa activo y recibe la decisión como notificación.
+Los técnicos y auditores deben contactar al administrador para solicitar la baja.
+Solo el administrador puede ejecutarla desde **Usuarios → Dar de baja**.
+La cuenta queda inactiva, sus sesiones se eliminan y los reportes conservan su trazabilidad.
+El permiso personalizado `usuarios.gestionar` no autoriza a crear, eliminar ni desactivar cuentas.
 
 ---
 

@@ -103,7 +103,8 @@ export async function POST(req: NextRequest) {
 
   const asignacion = await prepararAsignacion(body, user)
   if (asignacion.error) return NextResponse.json({ error: asignacion.error }, { status: asignacion.status })
-  const tecnicosIds = asignacion.ids ?? []
+  // Al crear, el técnico se asigna por defecto sin necesitar permiso de reasignación.
+  const tecnicosIds = asignacion.ids ?? (user.role === "tecnico" ? [user.id] : [])
   const reincidencia = await prepararReincidencia(body.reincidenciaDeCodigo, user)
   if (reincidencia.error) return NextResponse.json({ error: reincidencia.error }, { status: 400 })
 

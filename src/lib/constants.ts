@@ -71,8 +71,8 @@ export const PERMISOS_POR_ROL: Record<Rol, Permiso[]> = {
     "reportes.asignar", "reportes.cambiar_estado", "usuarios.gestionar", "catalogos.gestionar",
     "estadisticas.ver", "ranking.ver", "exportar", "cuenta.eliminar",
   ],
-  tecnico: ["reportes.crear", "reportes.editar", "reportes.cambiar_estado", "estadisticas.ver", "ranking.ver", "exportar", "cuenta.eliminar"],
-  auditor: ["reportes.ver_todos", "estadisticas.ver", "ranking.ver", "exportar"],
+  tecnico: ["reportes.crear", "reportes.editar", "reportes.cambiar_estado", "estadisticas.ver", "ranking.ver", "exportar"],
+  auditor: ["reportes.crear", "reportes.editar", "reportes.asignar", "reportes.ver_todos", "estadisticas.ver", "ranking.ver", "exportar"],
 }
 
 export const TODOS_PERMISOS: { key: Permiso; label: string }[] = [

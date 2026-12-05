@@ -216,10 +216,10 @@ export function UsuariosView() {
                 <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
                 <span className="hidden sm:inline">Recargar</span>
               </Button>
-              <Button size="sm" onClick={openCreate} className="gap-2">
+              {user?.role === "admin" && <Button size="sm" onClick={openCreate} className="gap-2">
                 <Plus className="h-4 w-4" />
                 Nuevo usuario
-              </Button>
+              </Button>}
             </div>
             {user && (
               <p className="text-right text-[11px] text-muted-foreground">
@@ -492,7 +492,7 @@ export function UsuariosView() {
                               </Button>
 
                               {tab === "activas" ? (
-                                !isAdmin && (
+                                user?.role === "admin" && !isAdmin && (
                                   <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                       <Button
@@ -567,7 +567,7 @@ export function UsuariosView() {
               </span>
             ))}
             <span className="ml-auto hidden text-[10px] sm:inline">
-              Solo los administradores pueden crear otros administradores.
+              Solo el administrador puede crear y dar de baja cuentas.
             </span>
           </CardContent>
         </Card>

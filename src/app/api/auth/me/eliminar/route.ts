@@ -8,6 +8,10 @@ export async function DELETE(req: NextRequest) {
   const user = await getUserFromRequest(req)
   if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
+  if (user.role !== "admin") {
+    return NextResponse.json({ error: "Solo el administrador puede eliminar cuentas. Contacta con el administrador." }, { status: 403 })
+  }
+
   // Requiere confirmación: body { confirm: "ELIMINAR" }
   let body: { confirm?: string } = {}
   try {

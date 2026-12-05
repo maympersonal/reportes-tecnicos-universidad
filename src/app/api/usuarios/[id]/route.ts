@@ -24,6 +24,10 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   const body = await req.json()
   const { name, email, username, role, cargo, telefono, areaId, activo, password, permisos, usarPermisosPorRol } = body as Record<string, unknown>
 
+  if (activo !== undefined && Boolean(activo) !== target.activo && me.role !== "admin") {
+    return NextResponse.json({ error: "Solo el administrador puede cambiar el estado de una cuenta" }, { status: 403 })
+  }
+
   const data: Record<string, unknown> = {}
   if (name !== undefined) data.name = String(name)
   if (email !== undefined) {
@@ -77,8 +81,8 @@ export async function DELETE(req: NextRequest, ctx: { params: Promise<{ id: stri
   await ensureBootstrap()
   const me = await getUserFromRequest(req)
   if (!me) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
-  if (!tienePermiso(me, "usuarios.gestionar")) {
-    return NextResponse.json({ error: "Sin permisos" }, { status: 403 })
+  if (me.role !== "admin") {
+    return NextResponse.json({ error: "Solo el administrador puede eliminar cuentas" }, { status: 403 })
   }
   const { id } = await ctx.params
   const target = await db.user.findUnique({ where: { id } })

@@ -204,7 +204,12 @@ test("API y SQLite: participación, recurrencia, permisos, reaperturas y Excel",
     assert.ok(results.every((r) => [200, 400, 409].includes(r.status)))
     assert.equal(await db.historialEstado.count({ where: { reporteId: item.id, estadoNuevo: "resuelto" } }), 1)
   })
-  await t.test("anonimizar una cuenta elimina su atribución y sus colaboraciones", async () => {
+  await t.test("solo una cuenta administradora puede autoeliminarse y borrar su atribución", async () => {
+    const antes = await db.historialEstado.count({ where: { colaboradores: { some: { id: "bea" } } } })
+    assert.equal((await call("auth/me/eliminar", "DELETE", { confirm: "ELIMINAR" }, "bea")).status, 403)
+    assert.equal(await db.historialEstado.count({ where: { colaboradores: { some: { id: "bea" } } } }), antes)
+    assert.equal((await db.user.findUnique({ where: { id: "bea" } })).activo, true)
+    await db.user.update({ where: { id: "bea" }, data: { role: "admin" } })
     assert.equal((await call("auth/me/eliminar", "DELETE", { confirm: "ELIMINAR" }, "bea")).status, 200)
     assert.equal(await db.historialEstado.count({ where: { responsableId: "bea" } }), 0)
     assert.equal(await db.historialEstado.count({ where: { colaboradores: { some: { id: "bea" } } } }), 0)

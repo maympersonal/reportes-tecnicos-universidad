@@ -156,8 +156,8 @@ const DERECHOS_TITULAR = [
     icon: Trash2,
     title: "Suprimir",
     text: "Solicitar la supresión de los datos cuando no sean necesarios o el tratamiento sea ilícito.",
-    canal: "Panel del usuario → Eliminar cuenta",
-    plazo: "Inmediato (autoasistido)",
+    canal: "Contactar al administrador",
+    plazo: "Según la atención de la solicitud",
   },
   {
     icon: KeyRound,
@@ -228,7 +228,7 @@ const MEDIDAS_SEGURIDAD = [
   {
     icon: Trash2,
     title: "Derecho al olvido integrado",
-    text: "El titular puede eliminar su cuenta desde el panel del usuario: anonimiza los reportes creados, elimina sesiones y notificaciones, y desactiva la cuenta, conservando trazabilidad agregada.",
+    text: "Solo el administrador puede eliminar cuentas. La eliminación de su propia cuenta desde el panel: anonimiza los reportes creados, elimina sesiones y notificaciones, y desactiva la cuenta, conservando trazabilidad agregada.",
   },
   {
     icon: History,
@@ -601,9 +601,9 @@ export function PrivacidadView() {
             </CardHeader>
             <CardContent className="space-y-3 p-4 pt-0 text-sm text-muted-foreground sm:p-6 sm:pt-0 sm:text-base">
               <p className="leading-relaxed">
-                Puedes ejercer tu derecho a la supresión de datos personales directamente desde
-                la interfaz del sistema, sin necesidad de trámite administrativo adicional.
-                El flujo es el siguiente:
+                Para solicitar la baja de tu cuenta o la supresión de tus datos, contacta al administrador.
+                Solo el administrador puede eliminar cuentas. El flujo de eliminación de su propia cuenta
+                disponible para el administrador es el siguiente:
               </p>
               <ol className="space-y-2">
                 <li className="flex items-start gap-3">

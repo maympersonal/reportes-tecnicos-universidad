@@ -80,7 +80,7 @@ async function run({ role = "tecnico", permisos = null, relation = "creator", au
 for (const [name, options, status] of [
   ["sin sesión", { authenticated: false }, 401],
   ["reporte inexistente", { reportExists: false }, 404],
-  ["auditor", { role: "auditor" }, 403],
+  ["auditor sin permiso de edición", { role: "auditor", permisos: "[]" }, 403],
   ["técnico ajeno al reporte", { relation: "unrelated" }, 403],
   ["técnico sin permiso de edición", { permisos: "[]" }, 403],
   ["rol desconocido", { role: "unknown" }, 403],
@@ -102,6 +102,7 @@ for (const [name, options] of [
   ["segundo técnico asignado", { relation: "shared" }],
   ["administrador", { role: "admin", relation: "unrelated" }],
   ["administrador con override vacío", { role: "admin", relation: "unrelated", permisos: "[]" }],
+  ["auditor con permisos por defecto sobre reporte ajeno", { role: "auditor", relation: "unrelated" }],
   ["auditor con permiso personalizado", { role: "auditor", permisos: '["reportes.editar"]' }],
   ["sesión del antiguo superadministrador", { role: "superadmin", relation: "unrelated", permisos: "[]" }],
 ]) {

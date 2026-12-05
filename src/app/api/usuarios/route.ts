@@ -54,13 +54,13 @@ export async function GET(req: NextRequest) {
   })
 }
 
-// POST /api/usuarios — crear usuario (requiere usuarios.gestionar)
+// POST /api/usuarios — crear usuario (solo administrador)
 export async function POST(req: NextRequest) {
   await ensureBootstrap()
   const me = await getUserFromRequest(req)
   if (!me) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
-  if (!tienePermiso(me, "usuarios.gestionar")) {
-    return NextResponse.json({ error: "Sin permisos para gestionar usuarios" }, { status: 403 })
+  if (me.role !== "admin") {
+    return NextResponse.json({ error: "Solo el administrador puede crear cuentas" }, { status: 403 })
   }
   const body = await req.json()
   const { username, email, name, password, role = "tecnico", cargo, telefono, areaId, activo = true, permisos, usarPermisosPorRol = true } = body as Record<string, unknown>
@@ -68,13 +68,10 @@ export async function POST(req: NextRequest) {
   if (!username || !email || !name || !password) {
     return NextResponse.json({ error: "Usuario, email, nombre y contraseña son obligatorios" }, { status: 400 })
   }
-  // Solo administradores pueden crear otras cuentas administrativas
+  // Validar el rol de la cuenta nueva.
   const targetRole = String(role) as Rol
   if (!ROLES.some((item) => item.value === targetRole)) {
     return NextResponse.json({ error: "Rol inválido" }, { status: 400 })
-  }
-  if (me.role !== "admin" && targetRole === "admin") {
-    return NextResponse.json({ error: "Solo el admin puede crear administradores" }, { status: 403 })
   }
   // Validar contraseña fuerte
   const val = validarPassword(String(password))

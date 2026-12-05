@@ -15,6 +15,7 @@ const files = {
   collection: "src/app/api/reportes/route.ts",
   report: "src/app/api/reportes/[id]/route.ts",
   state: "src/app/api/reportes/[id]/cambiar-estado/route.ts",
+  erase: "src/app/api/auth/me/eliminar/route.ts",
   users: "src/app/api/usuarios/route.ts",
   user: "src/app/api/usuarios/[id]/route.ts",
 }
@@ -36,7 +37,7 @@ async function setup({ role = "tecnico", permisos = null, authenticated = true, 
   const db = {
     $transaction: async (callback) => callback(db),
     $queryRaw: async () => [{ ultimoNumero: 3n }],
-    session: { findUnique: async () => authenticated ? { user, expiresAt: new Date(Date.now() + 60_000) } : null },
+    session: { deleteMany: async () => {}, findUnique: async () => authenticated ? { user, expiresAt: new Date(Date.now() + 60_000) } : null },
     reporte: {
       findUnique: async () => report,
       findMany: async ({ where }) => reports.filter((row) => matches(row, where)),
@@ -49,7 +50,7 @@ async function setup({ role = "tecnico", permisos = null, authenticated = true, 
       count: async ({ where }) => where.id.in.length,
       findMany: async ({ where } = {}) => (where?.id?.in ?? []).map((id) => ({ id })),
       findFirst: async () => null,
-      findUnique: async () => ({ id: "target", role: "tecnico" }),
+      findUnique: async () => ({ id: "target", role: "tecnico", activo: true }),
       create: async ({ data }) => { writes.push(data); return { ...user, ...data } },
       update: async ({ data }) => { writes.push(data); return { ...user, ...data } },
     },
@@ -142,6 +143,21 @@ test("actualiza sesiones guardadas en el navegador sin perder el token ni prefer
 })
 
 const createBody = { tipoTareaId: "task", descripcion: "Problema", areaId: "area", usuarioNombre: "Nombre", usuarioCorreo: "test@example.invalid" }
+test("crear autoasigna solo al técnico, incluso sin permiso para asignar", async () => {
+  for (const permisos of [null, '["reportes.crear"]']) {
+    const app = await setup({ permisos })
+    assert.equal((await app.call("collection", "POST", createBody)).status, 201)
+    assert.equal(app.writes[0].tecnicoAsignadoId, "me")
+    assert.deepEqual(app.writes[0].tecnicosAsignados, { connect: [{ id: "me" }] })
+  }
+  for (const role of ["admin", "auditor"]) {
+    const app = await setup({ role })
+    assert.equal((await app.call("collection", "POST", createBody)).status, 201)
+    assert.equal(app.writes[0].tecnicoAsignadoId, null)
+    assert.deepEqual(app.writes[0].tecnicosAsignados, { connect: [] })
+  }
+})
+
 for (const [key, method, body, permission, success] of [
   ["collection", "POST", createBody, "reportes.crear", 201],
   ["report", "PATCH", { descripcion: "Cambio" }, "reportes.editar", 200],
@@ -244,3 +260,49 @@ for (const [key, method, body] of [
     assert.deepEqual(legacy.writes, [])
   })
 }
+
+const accountBody = { username: "new", email: "new@example.invalid", name: "Nuevo", password: "StrongPass2026!" }
+for (const role of ["tecnico", "auditor"]) {
+  test(`${role}: no crea, elimina ni desactiva cuentas incluso con permisos personalizados`, async () => {
+    for (const permisos of [null, '["usuarios.gestionar","cuenta.eliminar"]']) {
+      for (const [key, method, body] of [
+        ["users", "POST", accountBody],
+        ["user", "DELETE", undefined],
+        ["user", "PATCH", { activo: false }],
+        ["erase", "DELETE", { confirm: "ELIMINAR" }],
+      ]) {
+        const app = await setup({ role, permisos })
+        assert.equal((await app.call(key, method, body)).status, 403)
+        assert.deepEqual(app.writes, [])
+      }
+      const { load } = await setup()
+      assert.equal((await load("auth")).getPermisos({ role, permisos }).includes("cuenta.eliminar"), false)
+    }
+  })
+}
+
+test("admin crea y da de baja cuentas técnicas y auditoras", async () => {
+  for (const role of ["tecnico", "auditor"]) {
+    const app = await setup({ role: "admin" })
+    assert.equal((await app.call("users", "POST", { ...accountBody, role })).status, 201)
+  }
+  const app = await setup({ role: "admin" })
+  assert.equal((await app.call("user", "DELETE")).status, 200)
+  assert.deepEqual(app.writes, [{ activo: false }])
+})
+
+test("auditor por defecto crea, edita reportes ajenos y asigna técnicos", async () => {
+  for (const [key, method, body, expected] of [
+    ["collection", "POST", { ...createBody, tecnicosAsignadosIds: ["tech", "me"] }, 201],
+    ["report", "PATCH", { descripcion: "Editado", tecnicosAsignadosIds: ["tech", "me"] }, 200],
+  ]) {
+    const app = await setup({ role: "auditor", own: false })
+    assert.equal((await app.call(key, method, body)).status, expected)
+    assert.equal(app.writes.length, 1)
+  }
+  for (const [key, method, body] of [["report", "DELETE"], ["state", "POST", { estado: "en_proceso" }]]) {
+    const app = await setup({ role: "auditor" })
+    assert.equal((await app.call(key, method, body)).status, 403)
+    assert.deepEqual(app.writes, [])
+  }
+})

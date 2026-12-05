@@ -4,7 +4,7 @@ import { tienePermiso } from "@/lib/auth"
 // undefined conserva la asignación; [] elimina todos los técnicos.
 export async function prepararAsignacion(
   body: Record<string, unknown>,
-  user: { role: string; permisos: string | null },
+  user: { id: string; role: string; permisos: string | null },
   actuales: string[] = [],
 ): Promise<{ ids?: string[]; error?: never; status?: never } | { error: string; status: number; ids?: never }> {
   const multiple = body.tecnicosAsignadosIds
@@ -23,11 +23,17 @@ export async function prepararAsignacion(
   const ids = [...new Set(input as string[])]
   if (ids.length) {
     const validos = await db.user.findMany({
-      where: { id: { in: ids }, OR: [{ role: "tecnico", activo: true }, { id: { in: actuales } }] },
+      where: { id: { in: ids }, OR: [
+        { role: "tecnico", activo: true },
+        ...(user.role === "auditor" ? [{ id: user.id, role: "auditor", activo: true }] : []),
+        { id: { in: actuales } },
+      ] },
       select: { id: true },
     })
     if (validos.length !== ids.length) {
-      return { error: "Selecciona técnicos activos y existentes", status: 400 }
+      return { error: user.role === "auditor"
+        ? "Selecciona técnicos activos y existentes o tu propia cuenta de auditor"
+        : "Selecciona técnicos activos y existentes", status: 400 }
     }
   }
   return { ids }

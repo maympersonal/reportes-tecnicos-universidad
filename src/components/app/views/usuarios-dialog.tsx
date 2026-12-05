@@ -97,6 +97,8 @@ function permisosIgualesADefaults(permisos: string[], role: string): boolean {
   return defaults.every((p) => permisos.includes(p))
 }
 
+const permisosPersonalizables = TODOS_PERMISOS.filter((p) => p.key !== "cuenta.eliminar")
+
 function labelForPermiso(key: string): string {
   return TODOS_PERMISOS.find((p) => p.key === key)?.label ?? key
 }
@@ -168,10 +170,10 @@ export function UsuariosDialog({
   }
 
   const handleSeleccionarTodos = () => {
-    const allSelected = TODOS_PERMISOS.every((p) => form.permisos.includes(p.key))
+    const allSelected = permisosPersonalizables.every((p) => form.permisos.includes(p.key))
     setForm((s) => ({
       ...s,
-      permisos: allSelected ? [] : TODOS_PERMISOS.map((p) => p.key),
+      permisos: allSelected ? [] : permisosPersonalizables.map((p) => p.key),
     }))
   }
 
@@ -255,7 +257,7 @@ export function UsuariosDialog({
       cargo: form.cargo.trim() || null,
       telefono: form.telefono.trim() || null,
       areaId: form.areaId || null,
-      activo: form.activo,
+      ...(me?.role === "admin" ? { activo: form.activo } : {}),
     }
 
     if (mode === "create") {
@@ -311,8 +313,8 @@ export function UsuariosDialog({
   }, [form.role])
 
   const allPermisosSelected =
-    TODOS_PERMISOS.length > 0 &&
-    TODOS_PERMISOS.every((p) => form.permisos.includes(p.key))
+    permisosPersonalizables.length > 0 &&
+    permisosPersonalizables.every((p) => form.permisos.includes(p.key))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -508,7 +510,7 @@ export function UsuariosDialog({
                   id="u-activo"
                   checked={form.activo}
                   onCheckedChange={(v) => update("activo", v)}
-                  disabled={isAdminAccount}
+                  disabled={isAdminAccount || me?.role !== "admin"}
                 />
                 <span className="text-xs">
                   {form.activo ? "Activa" : "Inactiva (baja)"}
@@ -645,7 +647,7 @@ export function UsuariosDialog({
                   </div>
                   <ScrollArea className="max-h-56 scrollbar-thin">
                     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                      {TODOS_PERMISOS.map((p) => {
+                      {permisosPersonalizables.map((p) => {
                         const checked = form.permisos.includes(p.key)
                         return (
                           <label

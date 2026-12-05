@@ -164,7 +164,7 @@ export function Sidebar() {
           </div>
         )}
         <div className={cn("mt-3 flex flex-col gap-1", collapsed && "items-center")}>
-          <Button
+          {user?.role === "admin" && <Button
             variant="ghost"
             size={collapsed ? "icon" : "sm"}
             className={cn(!collapsed && "w-full justify-start text-muted-foreground")}
@@ -173,7 +173,7 @@ export function Sidebar() {
           >
             <Shield className="h-4 w-4" />
             {!collapsed && <span className="text-xs">Eliminar cuenta</span>}
-          </Button>
+          </Button>}
           <Button
             variant="ghost"
             size={collapsed ? "icon" : "sm"}
@@ -187,7 +187,7 @@ export function Sidebar() {
         </div>
       </div>
 
-      <EliminarCuentaDialog open={eliminarOpen} onOpenChange={setEliminarOpen} />
+      {user?.role === "admin" && <EliminarCuentaDialog open={eliminarOpen} onOpenChange={setEliminarOpen} />}
     </aside>
   )
 }

@@ -159,7 +159,10 @@ export function ReporteFormView() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["tipos-tarea"] }),
   })
 
-  const [form, setForm] = useState<FormState>(emptyForm)
+  const [form, setForm] = useState<FormState>(() => ({
+    ...emptyForm,
+    tecnicosAsignadosIds: !isEdit && user?.role === "tecnico" ? [user.id] : [],
+  }))
   const [errors, setErrors] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
 
@@ -836,7 +839,7 @@ export function ReporteFormView() {
             >
               <div className="space-y-1.5">
                 <TecnicosSelector
-                  opciones={tecnicos?.items}
+                  opciones={tecnicos?.items?.map((t) => ({ ...t, name: t.id === user?.id && user.role === "auditor" ? `${t.name} (yo)` : t.name }))}
                   asignados={repData?.item.tecnicosAsignados}
                   value={form.tecnicosAsignadosIds}
                   onChange={(ids) => update("tecnicosAsignadosIds", ids)}

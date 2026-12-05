@@ -70,7 +70,7 @@ export function getPermisos(user: { role: string; permisos: string | null }): Pe
   if (user.permisos) {
     try {
       const custom = JSON.parse(user.permisos) as Permiso[]
-      if (Array.isArray(custom)) return custom
+      if (Array.isArray(custom)) return custom.filter((permiso) => permiso !== "cuenta.eliminar")
     } catch { /* ignore */ }
   }
   return defaults

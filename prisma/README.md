@@ -45,7 +45,7 @@ El formulario de creación/edición y el cambio de estado permiten seleccionar
 varios técnicos con el permiso `reportes.asignar`. La API recibe
 `tecnicosAsignadosIds: ["id1", "id2"]`; una lista vacía desasigna a todos y omitir
 el campo conserva la asignación al editar. No se admiten nuevos técnicos inactivos,
-identificadores inexistentes ni usuarios de otro rol. Se pueden conservar técnicos
+identificadores inexistentes ni usuarios de otro rol, salvo el propio auditor que realiza la asignación. Se pueden conservar técnicos
 ya asignados que hayan sido desactivados. El campo singular `tecnicoAsignadoId`
 sigue disponible para clientes anteriores y reemplaza la asignación completa.
 

@@ -53,6 +53,7 @@ test("asignación múltiple con Prisma y SQLite: persistencia, permisos, notific
     excel: "src/app/api/exportar/reportes/[id]/excel/route.ts",
     listExcel: "src/app/api/exportar/reportes/excel/route.ts",
     erase: "src/app/api/auth/me/eliminar/route.ts",
+    candidates: "src/app/api/tecnicos/route.ts",
   }
   const resolve = (name) => { assert.ok(modules[name], name); return modules[name] }
   for (const [name, file] of Object.entries(files)) {
@@ -185,12 +186,59 @@ test("asignación múltiple con Prisma y SQLite: persistencia, permisos, notific
     assert.deepEqual(singular.item.tecnicosAsignadosIds, ["carla"])
   })
 
-  await t.test("editar conserva técnicos desactivados existentes y eliminar cuenta desvincula solo a ese técnico", async () => {
+  await t.test("editar conserva técnicos desactivados existentes y bloquea la autoeliminación del técnico", async () => {
     await call("report", "PATCH", { tecnicosAsignadosIds: ["ana", "bea"] }, "admin", id)
     await db.user.update({ where: { id: "ana" }, data: { activo: false } })
     assert.equal((await call("report", "PATCH", { tecnicosAsignadosIds: ["ana", "bea"] }, "admin", id)).status, 200)
-    assert.equal((await call("erase", "DELETE", { confirm: "ELIMINAR" }, "bea")).status, 200)
+    assert.equal((await call("erase", "DELETE", { confirm: "ELIMINAR" }, "bea")).status, 403)
     const remaining = await (await call("report", "GET", undefined, "admin", id)).json()
-    assert.deepEqual(remaining.item.tecnicosAsignadosIds, ["ana"])
+    assert.deepEqual(remaining.item.tecnicosAsignadosIds.sort(), ["ana", "bea"])
   })
+  await t.test("auditor crea, se asigna y asigna técnicos; conserva su asignación al editar", async () => {
+    await db.user.create({ data: { id: "otro-auditor", name: "Otro auditor", role: "auditor", username: "otro-auditor", email: "otro@example.invalid", password: "hash" } })
+    const candidates = await (await call("candidates", "GET", undefined, "auditor")).json()
+    assert.ok(candidates.items.some((u) => u.id === "auditor"))
+    assert.ok(candidates.items.some((u) => u.id === "bea"))
+    assert.ok(!candidates.items.some((u) => u.id === "otro-auditor" || u.id === "inactivo" || u.id === "ana"))
+    const adminCandidates = await (await call("candidates", "GET")).json()
+    assert.ok(!adminCandidates.items.some((u) => u.id === "auditor"))
+    assert.equal((await call("candidates", "GET", undefined, "missing")).status, 401)
+    const created = await call("collection", "POST", { ...base, tecnicosAsignadosIds: ["auditor", "bea"] }, "auditor")
+    assert.equal(created.status, 201)
+    const { item } = await created.json()
+    assert.deepEqual(item.tecnicosAsignadosIds.sort(), ["auditor", "bea"])
+    assert.ok((await notified(item.id)).includes("bea"))
+    assert.equal((await call("report", "PATCH", { descripcion: "Actualizado", tecnicosAsignadosIds: ["auditor", "carla"] }, "auditor", item.id)).status, 200)
+    assert.equal((await call("report", "PATCH", { tecnicosAsignadosIds: ["auditor", "carla"] }, "admin", item.id)).status, 200)
+    for (const invalid of ["otro-auditor", "admin", "inactivo", "missing"]) {
+      assert.equal((await call("report", "PATCH", { tecnicosAsignadosIds: [invalid] }, "auditor", item.id)).status, 400)
+    }
+    assert.equal((await call("report", "PATCH", { descripcion: "Reporte ajeno", tecnicosAsignadosIds: ["auditor", "bea"] }, "auditor", id)).status, 200)
+    assert.equal((await call("erase", "DELETE", { confirm: "ELIMINAR" }, "auditor")).status, 403)
+    await db.user.update({ where: { id: "auditor" }, data: { permisos: '["reportes.editar","reportes.ver_todos"]' } })
+    assert.equal((await call("report", "PATCH", { tecnicosAsignadosIds: ["auditor"] }, "auditor", item.id)).status, 403)
+  })
+
+  await t.test("crear como técnico persiste la autoasignación y editar respeta una reasignación posterior", async () => {
+    const { buildRanking } = await load("@/lib/stats")
+    const antes = (await buildRanking({ id: "admin", role: "admin" })).find((t) => t.id === "bea").asignados
+    const response = await call("collection", "POST", { ...base, descripcion: "Autoasignado al creador" }, "bea")
+    assert.equal(response.status, 201)
+    const { item } = await response.json()
+    assert.equal(item.tecnicoAsignadoId, "bea")
+    assert.deepEqual(item.tecnicosAsignadosIds, ["bea"])
+    const saved = await db.reporte.findUnique({ where: { id: item.id }, include: { tecnicosAsignados: true } })
+    assert.equal(saved.tecnicoAsignadoId, "bea")
+    assert.deepEqual(saved.tecnicosAsignados.map((t) => t.id), ["bea"])
+    const listing = await (await call("collection", "GET", undefined, "bea", "", "?tecnico=bea&q=Autoasignado al creador")).json()
+    assert.deepEqual(listing.items.map((r) => r.id), [item.id])
+    assert.equal((await buildRanking({ id: "admin", role: "admin" })).find((t) => t.id === "bea").asignados, antes + 1)
+    assert.deepEqual(await notified(item.id), ["admin"])
+
+    assert.equal((await call("report", "PATCH", { tecnicosAsignadosIds: ["carla"] }, "admin", item.id)).status, 200)
+    const edited = await call("report", "PATCH", { descripcion: "Editado por su creador" }, "bea", item.id)
+    assert.equal(edited.status, 200)
+    assert.deepEqual((await edited.json()).item.tecnicosAsignadosIds, ["carla"])
+  })
+
 })
