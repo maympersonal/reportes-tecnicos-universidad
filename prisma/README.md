@@ -101,3 +101,61 @@ el bootstrap (inicio de sesión o `seed`). Se conservan el nombre de usuario, la
 contraseña, el estado de la cuenta y las relaciones. Las instalaciones nuevas
 crean la cuenta inicial `admin`. Los administradores tienen todos los permisos;
 los permisos personalizados se aplican a técnicos y auditores.
+
+## Estadísticas operativas y trazabilidad de resoluciones
+
+Después de actualizar el código, realiza una copia de seguridad de SQLite y ejecuta
+`npm run db:push` y `npm run db:generate`. Reinicia el servidor; en producción,
+recompila con `npm run build`. No uses `db:reset` para esta actualización.
+Se añaden campos opcionales al historial, la relación de colaboradores y el vínculo
+entre reportes recurrentes. Los registros anteriores se conservan sin atribuirles
+responsables que no fueron registrados.
+
+Al pasar un reporte abierto (`pendiente` o `en_proceso`) a `resuelto` o `cerrado`,
+la API exige `responsableResolucionId` y acepta `colaboradoresResolucionIds`.
+Ambos seleccionan técnicos activos, independientemente de los asignados. El actor
+que cambia el estado se sigue guardando en `usuarioId`. La solución de ese ciclo
+se conserva en `solucionRegistrada`. Estado y evento se escriben atómicamente;
+una actualización concurrente de una versión antigua devuelve 409. Pasar de
+`resuelto` a `cerrado` conserva la fecha de solución y no suma otra resolución.
+Reabrir borra la fecha actual de resolución, conservando los ciclos en el historial.
+
+El formulario de creación/edición acepta `reincidenciaDeCodigo`, el código de un
+reporte anterior accesible. Vaciarlo elimina el vínculo. La API impide enlaces a
+sí mismo o a reportes posteriores. Las recurrencias se cuentan únicamente cuando
+hay ese vínculo explícito: compartir equipo o ubicación no basta para confirmarlas.
+
+`GET /api/estadisticas/operativas?desde=AAAA-MM-DD&hasta=AAAA-MM-DD` devuelve:
+
+- Pendientes actuales por antigüedad y prioridad, y los diez más antiguos. Estos
+  indicadores siempre incluyen todo el trabajo abierto, sin filtro de creación.
+- Reportes resueltos únicos y número de ciclos resueltos dentro del período.
+- Responsables declarados y colaboraciones; no se deducen de las asignaciones.
+- Reportes reabiertos únicos y cantidad de transiciones de resuelto/cerrado a abierto.
+- Promedio y mediana por tipo, en horas naturales desde creación o última reapertura
+  hasta la resolución. Cada ciclo resuelto aporta una observación.
+- Recurrencias creadas en el período, por equipo (activo o marca + serie), ubicación
+  y tipo de problema. Cada reporte se cuenta una vez en el total; puede figurar en
+  varios equipos. Los equipos sin identificador no se agrupan como si fueran uno.
+- Evolución mensual de creados, resueltos y pendientes al cierre del mes. Los
+  resueltos se agrupan por fecha de solución, incluso si fueron creados antes o
+  se reabrieron después. En la serie mensual un reporte cuenta una vez por mes;
+  puede aparecer en varios meses si volvió a resolverse.
+
+Sin fechas, la actividad abarca los últimos seis meses. El día final es inclusivo;
+el histórico se corta en hoy si la fecha final es futura. El máximo es cinco años.
+Las fechas usan la zona horaria del proceso servidor: configura `TZ=America/Havana`
+en el entorno de arranque para mantener los días y meses de la institución.
+Los indicadores antiguos de distribución siguen filtrándose por fecha de creación.
+
+Los datos antiguos con fecha de resolución pero sin evento se contabilizan sin
+responsable. Los reportes cuyo estado no se puede reconstruir quedan excluidos
+solo de la evolución histórica y se informa su cantidad. Los pendientes actuales
+siguen siendo exactos. Las estadísticas respetan la visibilidad de reportes del
+usuario. Eliminar definitivamente un reporte también elimina su historial y
+puede dejar sin vínculo a sus reincidencias; los resultados reflejan los datos
+conservados, no un archivo de reportes borrados.
+
+Excel e informe PDF incluyen estas métricas y las mismas definiciones de período.
+`npm test` incluye cálculos con fechas controladas y flujos reales con SQLite
+para participación, reaperturas, recurrencia, permisos y exportación.

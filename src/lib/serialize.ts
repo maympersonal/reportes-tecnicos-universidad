@@ -9,7 +9,8 @@ export type ReporteFull = Reporte & {
   tecnicosAsignados: User[]
   equipos: EquipoReporte[]
   archivos: ArchivoReporte[]
-  historial: (HistorialEstado & { usuario: User | null })[]
+  reincidenciaDe?: { id: string; codigo: string } | null
+  historial: (HistorialEstado & { usuario: User | null; responsable?: User | null; colaboradores?: User[] })[]
 }
 
 // Convierte un Reporte (con includes) a un objeto plano seguro para JSON
@@ -27,6 +28,7 @@ export function serializeReporte(r: ReporteFull) {
       : null,
     descripcion: r.descripcion,
     solucion: r.solucion,
+    reincidenciaDe: r.reincidenciaDe ?? null,
     areaId: r.areaId,
     area: r.area ? { id: r.area.id, nombre: r.area.nombre, responsable: r.area.responsable } : null,
     ubicacion: r.ubicacion,
@@ -69,6 +71,9 @@ export function serializeReporte(r: ReporteFull) {
       usuarioId: h.usuarioId,
       usuarioNombre: h.usuario?.name ?? "Sistema",
       fecha: h.fecha.toISOString(),
+      responsable: h.responsable ? { id: h.responsable.id, name: h.responsable.name } : null,
+      colaboradores: (h.colaboradores ?? []).map((t) => ({ id: t.id, name: t.name })),
+      solucionRegistrada: h.solucionRegistrada ?? null,
     })),
   }
 }

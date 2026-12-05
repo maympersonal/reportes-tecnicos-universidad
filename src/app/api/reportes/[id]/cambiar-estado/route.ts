@@ -39,26 +39,56 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     data.tecnicoAsignadoId = asignacion.ids[0] ?? null
     data.tecnicosAsignados = { set: asignacion.ids.map((id) => ({ id })) }
   }
+  const terminal = (value: string) => value === "resuelto" || value === "cerrado"
+  const nuevaResolucion = !terminal(r.estado) && terminal(String(estado))
+  let responsableId: string | null = null
+  let colaboradoresIds: string[] = []
+  if (nuevaResolucion) {
+    const responsable = body.responsableResolucionId
+    const colaboradores = body.colaboradoresResolucionIds ?? []
+    if (typeof responsable !== "string" || !responsable.trim()) {
+      return NextResponse.json({ error: "Selecciona quién realizó la resolución" }, { status: 400 })
+    }
+    if (!Array.isArray(colaboradores) || colaboradores.some((id) => typeof id !== "string" || !id.trim())) {
+      return NextResponse.json({ error: "Los colaboradores deben ser una lista de técnicos" }, { status: 400 })
+    }
+    responsableId = responsable
+    colaboradoresIds = [...new Set(colaboradores as string[])].filter((id) => id !== responsableId)
+    const ids = [responsableId, ...colaboradoresIds]
+    const validos = await db.user.count({ where: { id: { in: ids }, role: "tecnico", activo: true } })
+    if (validos !== ids.length) return NextResponse.json({ error: "Selecciona técnicos activos y existentes para la resolución" }, { status: 400 })
+  } else if (body.responsableResolucionId !== undefined || body.colaboradoresResolucionIds !== undefined) {
+    return NextResponse.json({ error: "La participación se registra al pasar de abierto a resuelto o cerrado" }, { status: 400 })
+  }
+  const ahora = new Date()
   // Conservar la fecha de resolución al cerrar un reporte ya resuelto.
   if (String(estado) === "resuelto" || String(estado) === "cerrado") {
-    data.fechaResolucion = r.fechaResolucion ?? new Date()
+    data.fechaResolucion = nuevaResolucion ? ahora : r.fechaResolucion ?? ahora
     if (solucion) data.solucion = solucion
   } else {
     data.fechaResolucion = null
   }
 
-  await db.reporte.update({ where: { id }, data })
-
-  // Historial
-  await db.historialEstado.create({
-    data: {
-      reporteId: id,
-      estadoAnterior,
-      estadoNuevo: String(estado),
-      comentario: comentario ? String(comentario) : null,
-      usuarioId: user.id,
-    },
-  })
+  // Estado e historial se guardan juntos. El filtro evita duplicar resoluciones
+  // si dos personas actualizan simultáneamente la misma versión del reporte.
+  data.historial = { create: {
+    estadoAnterior,
+    estadoNuevo: String(estado),
+    comentario: comentario ? String(comentario) : null,
+    usuarioId: user.id,
+    fecha: ahora,
+    responsableId,
+    solucionRegistrada: nuevaResolucion ? String(solucion ?? r.solucion ?? "") || null : null,
+    colaboradores: { connect: colaboradoresIds.map((id) => ({ id })) },
+  } }
+  try {
+    await db.reporte.update({ where: { id, estado: r.estado, fechaActualizacion: r.fechaActualizacion }, data })
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2025") {
+      return NextResponse.json({ error: "El reporte cambió. Recárgalo antes de volver a guardar" }, { status: 409 })
+    }
+    throw error
+  }
 
   // Notificaciones al creador y a los técnicos (si no es el mismo que actuó)
   const dest = new Set<string>()
@@ -87,7 +117,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       creadoPor: true,
       equipos: true,
       archivos: true,
-      historial: { include: { usuario: true }, orderBy: { fecha: "asc" } },
+      reincidenciaDe: { select: { id: true, codigo: true } },
+      historial: { include: { usuario: true, responsable: true, colaboradores: true }, orderBy: { fecha: "asc" } },
     },
   })
   if (!updated) return NextResponse.json({ error: "No encontrado" }, { status: 404 })

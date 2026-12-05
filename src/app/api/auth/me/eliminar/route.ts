@@ -41,6 +41,8 @@ export async function DELETE(req: NextRequest) {
     data: { usuarioId: null },
   })
 
+  await db.historialEstado.updateMany({ where: { responsableId: user.id }, data: { responsableId: null } })
+
   // 4. Borrar sesiones y notificaciones del usuario
   await db.session.deleteMany({ where: { userId: user.id } })
   await db.notificacion.deleteMany({ where: { usuarioId: user.id } })
@@ -50,6 +52,7 @@ export async function DELETE(req: NextRequest) {
     where: { id: user.id },
     data: {
       reportesCompartidos: { set: [] },
+      colaboraciones: { set: [] },
       name: "Usuario eliminado",
       email: `eliminado-${user.id.slice(0, 8)}@olvido.local`,
       username: `eliminado-${user.id.slice(0, 8)}`,

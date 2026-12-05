@@ -71,7 +71,7 @@ test("logout y cambio de cuenta reinician la sesión, filtros y reporte seleccio
 
 const queries = [
   ["useReportes", { estado: "pendiente" }], ["useReporte", "reporte"],
-  ["useResumen"], ["usePorMes"], ["usePorTipo"], ["usePorArea"], ["usePorTecnico"], ["useRanking", "ana"],
+  ["useOperativas"], ["useResumen"], ["usePorMes"], ["usePorTipo"], ["usePorArea"], ["usePorTecnico"], ["useRanking", "ana"],
   ["useNotificacionesPendientes"], ["useUsuarios", { rol: "tecnico" }],
   ["useTiposTarea"], ["useAreas"], ["useUbicaciones", "area"], ["useTecnicos"], ["useTiposEquipo"],
 ]

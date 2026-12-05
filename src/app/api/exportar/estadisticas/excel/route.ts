@@ -1,3 +1,6 @@
+import { periodoEstadistico } from "@/lib/estadisticas-operativas"
+import { cargarOperativas } from "@/lib/estadisticas-operativas-db"
+import { tablasOperativas } from "@/lib/exportar-operativas"
 import { reportesDelTecnico } from "@/lib/tecnicos-reporte"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
@@ -10,11 +13,15 @@ function fmtFecha(d: Date) {
   return d.toISOString().slice(0, 16).replace("T", " ")
 }
 
-// GET /api/exportar/estadisticas/excel?desde&hasta — Excel con 5 hojas
+// GET /api/exportar/estadisticas/excel?desde&hasta — Excel con resumen, distribuciones y seguimiento operativo
 export async function GET(req: NextRequest) {
   const user = await getUserFromRequest(req)
   if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   const sp = req.nextUrl.searchParams
+  let periodo
+  try { periodo = periodoEstadistico(sp.get("desde"), sp.get("hasta")) }
+  catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 400 }) }
+  const operativas = await cargarOperativas(user, periodo)
   const desde = sp.get("desde")
   const hasta = sp.get("hasta")
   const where = { ...visibilityWhere(user), ...dateWhere(desde, hasta) }
@@ -81,6 +88,10 @@ export async function GET(req: NextRequest) {
     Resueltos: r.resueltos, Asignados: r.asignados, "Tiempo prom (h)": r.tiempoProm ?? 0, Estrellas: r.estrellas,
   }))
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rankRows.length ? rankRows : [{ "#": 1, Técnico: "Sin datos" }]), "Ranking")
+
+  for (const tabla of tablasOperativas(operativas)) {
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[tabla.descripcion], [], tabla.headers, ...tabla.rows]), tabla.nombre)
+  }
 
   const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" })
   return new NextResponse(buf, {

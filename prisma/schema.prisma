@@ -30,6 +30,8 @@ model User {
   reportesCompartidos Reporte[]     @relation("ReporteTecnicos")
   archivosSubidos     ArchivoReporte[]
   historiales         HistorialEstado[]
+  resoluciones        HistorialEstado[] @relation("ResolucionResponsable")
+  colaboraciones      HistorialEstado[] @relation("ResolucionColaboradores")
   notificaciones      Notificacion[]
   tiposTareaCreados   TipoTarea[]
   tiposEquipoCreados  TipoEquipo[]
@@ -115,6 +117,9 @@ model Reporte {
   fechaCreacion       DateTime    @default(now())
   fechaActualizacion  DateTime    @updatedAt
   fechaResolucion     DateTime?
+  reincidenciaDeId     String?
+  reincidenciaDe       Reporte? @relation("Reincidencias", fields: [reincidenciaDeId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  reincidencias       Reporte[] @relation("Reincidencias")
   equipos             EquipoReporte[]
   archivos            ArchivoReporte[]
   historial           HistorialEstado[]
@@ -123,6 +128,9 @@ model Reporte {
   @@index([prioridad])
   @@index([areaId])
   @@index([tipoTareaId])
+  @@index([fechaCreacion])
+  @@index([fechaResolucion])
+  @@index([reincidenciaDeId])
 }
 
 model EquipoReporte {
@@ -173,8 +181,13 @@ model HistorialEstado {
   usuarioId      String?
   usuario        User?     @relation(fields: [usuarioId], references: [id])
   fecha          DateTime  @default(now())
+  responsableId  String?
+  responsable    User? @relation("ResolucionResponsable", fields: [responsableId], references: [id], onDelete: SetNull)
+  colaboradores  User[] @relation("ResolucionColaboradores")
+  solucionRegistrada String?
 
   @@index([reporteId])
+  @@index([fecha])
 }
 
 model Notificacion {

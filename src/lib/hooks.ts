@@ -1,3 +1,4 @@
+import type { EstadisticasOperativas } from "@/lib/estadisticas-operativas"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiFetch } from "@/lib/api"
 import { useAppStore } from "@/lib/store"
@@ -28,6 +29,7 @@ export type ReporteLite = {
 
 export type ReporteFull = ReporteLite & {
   solucion: string | null
+  reincidenciaDe: { id: string; codigo: string } | null
   usuarioCorreo: string
   equipos: { id: string; codigoActivo: string | null; marca: string | null; modelo: string | null; serie: string | null }[]
   archivos: { id: string; archivo: string; nombre: string; tipo: string | null; fechaSubida: string }[]
@@ -38,6 +40,9 @@ export type ReporteFull = ReporteLite & {
     comentario: string | null
     usuarioId: string | null
     usuarioNombre: string
+    responsable: { id: string; name: string } | null
+    colaboradores: { id: string; name: string }[]
+    solucionRegistrada: string | null
     fecha: string
   }[]
 }
@@ -183,7 +188,7 @@ export function useCambiarEstado(id: string) {
   const userId = useAppStore((s) => s.user?.id)
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (body: { estado: string; comentario?: string; solucion?: string; tecnicosAsignadosIds?: string[] }) =>
+    mutationFn: async (body: { estado: string; comentario?: string; solucion?: string; tecnicosAsignadosIds?: string[]; responsableResolucionId?: string; colaboradoresResolucionIds?: string[] }) =>
       apiFetch<{ item: ReporteFull }>(`/reportes/${id}/cambiar-estado`, { method: "POST", body: JSON.stringify(body) }),
     onSuccess: (res) => {
       qc.setQueryData(["reporte", userId, id], res)
@@ -233,6 +238,18 @@ export function useEliminarArchivo(id: string) {
 }
 
 // --- Estadísticas ---
+export function useOperativas(desde?: string, hasta?: string) {
+  const user = useAppStore((s) => s.user)
+  const qs = new URLSearchParams()
+  if (desde) qs.set("desde", desde)
+  if (hasta) qs.set("hasta", hasta)
+  return useQuery({
+    enabled: !!user,
+    queryKey: ["estadisticas", user?.id, "operativas", desde ?? "", hasta ?? ""],
+    queryFn: ({ signal }) => apiFetch<EstadisticasOperativas>(`/estadisticas/operativas?${qs}`, { signal }),
+  })
+}
+
 export function useResumen(desde?: string, hasta?: string) {
   const qs = new URLSearchParams()
   if (desde) qs.set("desde", desde)

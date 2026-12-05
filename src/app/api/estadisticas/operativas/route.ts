@@ -1,0 +1,14 @@
+import { NextRequest, NextResponse } from "next/server"
+import { getUserFromRequest } from "@/lib/auth"
+import { periodoEstadistico } from "@/lib/estadisticas-operativas"
+import { cargarOperativas } from "@/lib/estadisticas-operativas-db"
+
+export async function GET(req: NextRequest) {
+  const user = await getUserFromRequest(req)
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  const sp = req.nextUrl.searchParams
+  let periodo
+  try { periodo = periodoEstadistico(sp.get("desde"), sp.get("hasta")) }
+  catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 400 }) }
+  return NextResponse.json(await cargarOperativas(user, periodo))
+}

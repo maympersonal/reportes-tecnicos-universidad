@@ -153,6 +153,7 @@ if (!isMainThread) {
       "next/server": mock({ NextRequest: Request, NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } }),
       "@/lib/db": mock({ db }),
       "@/lib/tecnicos-reporte": new SourceTextModule(stripTypeScriptTypes(await readFile(new URL("src/lib/tecnicos-reporte.ts", root), "utf8"))),
+      "@/lib/reincidencias": new SourceTextModule(stripTypeScriptTypes(await readFile(new URL("src/lib/reincidencias.ts", root), "utf8"))),
       "@/lib/asignacion-reporte": new SourceTextModule(stripTypeScriptTypes(await readFile(new URL("src/lib/asignacion-reporte.ts", root), "utf8"))),
       "@/lib/codigo-reporte": mock({ reservarCodigoReporte }),
       "@/lib/auth": mock({ getUserFromRequest: async () => ({ id: "author", name: "Autor" }), tienePermiso: () => true }),

@@ -2,10 +2,11 @@
 
 import { useState, useMemo } from "react"
 import { LoadError, ViewRecovery } from "@/components/app/view-recovery"
+import { OperativasPanel } from "@/components/app/estadisticas-operativas"
 import { motion } from "framer-motion"
 import {
   useResumen,
-  usePorMes,
+  useOperativas,
   usePorTipo,
   usePorArea,
   usePorTecnico,
@@ -154,12 +155,13 @@ function EstadisticasContent() {
   const hastaF = hasta || undefined
 
   const resumenQuery = useResumen(desdeF, hastaF)
-  const mesQuery = usePorMes()
+  const mesQuery = useOperativas(desdeF, hastaF)
   const tipoQuery = usePorTipo(desdeF, hastaF)
   const areaQuery = usePorArea(desdeF, hastaF)
   const tecnicoQuery = usePorTecnico(desdeF, hastaF)
   const { data: resumen, isLoading: loadingResumen } = resumenQuery
-  const { data: porMes, isLoading: loadingMes } = mesQuery
+  const { isLoading: loadingMes } = mesQuery
+  const porMes = mesQuery.data ? { items: mesQuery.data.mensual } : undefined
   const { data: porTipo, isLoading: loadingTipo } = tipoQuery
   const { data: porArea, isLoading: loadingArea } = areaQuery
   const { data: porTecnico, isLoading: loadingTecnico } = tecnicoQuery
@@ -189,7 +191,10 @@ function EstadisticasContent() {
 
   const exportarPDF = async () => {
     try {
-      await apiDownload("/exportar/informe/pdf", "informe-ejecutivo.pdf")
+      const qs = new URLSearchParams()
+      if (desdeF) qs.set("desde", desdeF)
+      if (hastaF) qs.set("hasta", hastaF)
+      await apiDownload(`/exportar/informe/pdf?${qs}`, "informe-ejecutivo.pdf")
       toast.success("Informe PDF exportado correctamente")
     } catch (e) {
       toast.error("No se pudo exportar: " + (e as Error).message)
@@ -243,7 +248,7 @@ function EstadisticasContent() {
             <div className="flex-1">
               <CardTitle className="text-xs sm:text-sm">Filtros de fecha</CardTitle>
               <CardDescription className="text-[11px] sm:text-xs">
-                Acota los indicadores a un rango temporal
+                Filtra la actividad del período. Los pendientes actuales siempre incluyen todos los casos abiertos.
               </CardDescription>
             </div>
             {(desde || hasta) && (
@@ -292,6 +297,10 @@ function EstadisticasContent() {
           onRetry={() => { void Promise.all(failedQueries.map((query) => query.refetch())) }}
         />
       )}
+
+      {mesQuery.isError && <p role="alert" className="text-sm text-destructive">{mesQuery.error.message}</p>}
+      <OperativasPanel data={mesQuery.data} loading={mesQuery.isLoading} />
+      <div><h2 className="text-lg font-semibold">Reportes creados en el rango</h2><p className="text-xs text-muted-foreground">Los indicadores y distribuciones siguientes usan la fecha de creación. Sin fechas incluyen todo el historial.</p></div>
 
       {/* KPIs */}
       <motion.div
@@ -353,7 +362,7 @@ function EstadisticasContent() {
       {/* Gráfico de línea — Reportes por mes */}
       <ChartCard
         title="Reportes por mes"
-        description="Creados vs. resueltos (últimos 6 meses)"
+        description="Creados por fecha de creación y resueltos por fecha de solución. Un reporte se cuenta una vez por mes, aunque vuelva a resolverse."
         delay={0.15}
       >
         {loadingMes ? (

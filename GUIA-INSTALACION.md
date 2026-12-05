@@ -297,6 +297,16 @@ sincronizan desde el LDAP universitario**: viven en la base local del servidor d
 > Después de **editar `prisma/schema.prisma`**: ejecuta `bun run db:push` (y `bun run db:generate`
 > si el editor marcara errores de tipos).
 
+**Actualización de estadísticas operativas:** respalda la base SQLite y ejecuta
+`bun run db:push` y `bun run db:generate`. Reinicia el servidor y, si usas producción,
+recompila con `bun run build`. No es necesario borrar ni recrear la base de datos.
+Las nuevas resoluciones requieren seleccionar un técnico responsable y permiten
+registrar colaboradores. Los reportes recurrentes se vinculan al código del caso
+anterior desde el formulario. Los datos antiguos quedan sin responsable registrado
+cuando no existe esa información. Para los límites de días y meses institucionales,
+configura `TZ=America/Havana` en el entorno del servidor.
+Consulta las definiciones y las reglas del período en [prisma/README.md](prisma/README.md#estadísticas-operativas-y-trazabilidad-de-resoluciones).
+
 **Actualización para asignar varios técnicos:** ejecuta `bun run db:push` y reinicia
 el servidor. En producción, vuelve a ejecutar `bun run build` antes de arrancarlo.
 El cambio agrega una tabla de relaciones y conserva los reportes y sus asignaciones

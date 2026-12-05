@@ -9,6 +9,7 @@ const files = {
   auth: "src/lib/auth.ts",
   tecnicos: "src/lib/tecnicos-reporte.ts",
   asignacion: "src/lib/asignacion-reporte.ts",
+  reincidencias: "src/lib/reincidencias.ts",
   constants: "src/lib/constants.ts",
   codigo: "src/lib/codigo-reporte.ts",
   collection: "src/app/api/reportes/route.ts",
@@ -45,6 +46,7 @@ async function setup({ role = "tecnico", permisos = null, authenticated = true, 
       delete: async () => { writes.push("deleted"); return report },
     },
     user: {
+      count: async ({ where }) => where.id.in.length,
       findMany: async ({ where } = {}) => (where?.id?.in ?? []).map((id) => ({ id })),
       findFirst: async () => null,
       findUnique: async () => ({ id: "target", role: "tecnico" }),
@@ -62,6 +64,7 @@ async function setup({ role = "tecnico", permisos = null, authenticated = true, 
     "@/lib/db": mock({ db }),
     "@/lib/tecnicos-reporte": new SourceTextModule(sources.tecnicos),
     "@/lib/asignacion-reporte": new SourceTextModule(sources.asignacion),
+    "@/lib/reincidencias": new SourceTextModule(sources.reincidencias),
     "@/lib/codigo-reporte": new SourceTextModule(sources.codigo),
     "@/lib/auth": new SourceTextModule(sources.auth),
     "@/lib/constants": new SourceTextModule(sources.constants),
@@ -143,7 +146,7 @@ for (const [key, method, body, permission, success] of [
   ["collection", "POST", createBody, "reportes.crear", 201],
   ["report", "PATCH", { descripcion: "Cambio" }, "reportes.editar", 200],
   ["report", "DELETE", undefined, "reportes.eliminar", 200],
-  ["state", "POST", { estado: "resuelto" }, "reportes.cambiar_estado", 200],
+  ["state", "POST", { estado: "resuelto", responsableResolucionId: "tech" }, "reportes.cambiar_estado", 200],
 ]) {
   test(`${method} ${key}: rechaza sin sesión o permiso antes de escribir`, async () => {
     for (const [options, expected] of [[{ authenticated: false }, 401], [{ permisos: "[]" }, 403]]) {
@@ -201,7 +204,7 @@ test("resolver o cerrar sin fecha de resolución registra la fecha actual", asyn
   for (const estado of ["resuelto", "cerrado"]) {
     const app = await setup({ reporte: { fechaResolucion: null } })
     const inicio = Date.now()
-    assert.equal((await app.call("state", "POST", { estado })).status, 200)
+    assert.equal((await app.call("state", "POST", { estado, responsableResolucionId: "tech" })).status, 200)
     const fecha = app.writes[0].fechaResolucion.getTime()
     assert.ok(fecha >= inicio && fecha <= Date.now())
   }

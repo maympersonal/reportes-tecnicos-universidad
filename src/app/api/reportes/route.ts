@@ -1,3 +1,4 @@
+import { prepararReincidencia } from "@/lib/reincidencias"
 import { asignadoWhere } from "@/lib/tecnicos-reporte"
 import { prepararAsignacion } from "@/lib/asignacion-reporte"
 import { NextRequest, NextResponse } from "next/server"
@@ -103,6 +104,8 @@ export async function POST(req: NextRequest) {
   const asignacion = await prepararAsignacion(body, user)
   if (asignacion.error) return NextResponse.json({ error: asignacion.error }, { status: asignacion.status })
   const tecnicosIds = asignacion.ids ?? []
+  const reincidencia = await prepararReincidencia(body.reincidenciaDeCodigo, user)
+  if (reincidencia.error) return NextResponse.json({ error: reincidencia.error }, { status: 400 })
 
   const reporte = await db.$transaction(async (tx) => {
     const codigo = await reservarCodigoReporte(tx, new Date().getFullYear())
@@ -119,6 +122,7 @@ export async function POST(req: NextRequest) {
         prioridad: String(prioridad),
         estado: "pendiente",
         creadoPorId: user.id,
+        reincidenciaDeId: reincidencia.id ?? null,
         historial: {
           create: {
             estadoAnterior: null,
@@ -147,7 +151,8 @@ export async function POST(req: NextRequest) {
         creadoPor: true,
         equipos: true,
         archivos: true,
-        historial: { include: { usuario: true }, orderBy: { fecha: "asc" } },
+        reincidenciaDe: { select: { id: true, codigo: true } },
+        historial: { include: { usuario: true, responsable: true, colaboradores: true }, orderBy: { fecha: "asc" } },
       },
     })
   })

@@ -4,7 +4,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 
 type Tecnico = { id: string; name: string }
 
-export function TecnicosSelector({ opciones = [], asignados = [], value, onChange, disabled = false }: {
+export function TecnicosSelector({ opciones = [], asignados = [], value, onChange, disabled = false, label = "Técnicos asignados" }: {
+  label?: string
   opciones?: Tecnico[]
   asignados?: Tecnico[]
   value: string[]
@@ -17,7 +18,7 @@ export function TecnicosSelector({ opciones = [], asignados = [], value, onChang
 
   return (
     <fieldset disabled={disabled} className="space-y-2">
-      <legend className="mb-2 text-xs font-medium">Técnicos asignados</legend>
+      <legend className="mb-2 text-xs font-medium">{label}</legend>
       <div className="max-h-56 space-y-1 overflow-y-auto rounded-md border p-2">
         {tecnicos.map((t) => (
           <label key={t.id} className="flex cursor-pointer items-center gap-2 rounded p-2 text-sm hover:bg-muted">

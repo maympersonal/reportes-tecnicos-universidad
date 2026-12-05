@@ -22,7 +22,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     include: {
       tipoTarea: true, area: true, tecnicoAsignado: true, tecnicosAsignados: true, creadoPor: true,
       equipos: true, archivos: true,
-      historial: { include: { usuario: true }, orderBy: { fecha: "asc" } },
+      reincidenciaDe: { select: { id: true, codigo: true } },
+      historial: { include: { usuario: true, responsable: true, colaboradores: true }, orderBy: { fecha: "asc" } },
     },
   })
   if (!r) return NextResponse.json({ error: "No encontrado" }, { status: 404 })

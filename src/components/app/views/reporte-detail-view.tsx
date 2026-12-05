@@ -111,6 +111,8 @@ export function ReporteDetailView() {
     comentario: "",
     solucion: "",
     tecnicosAsignadosIds: [] as string[],
+    responsableResolucionId: "",
+    colaboradoresResolucionIds: [] as string[],
   })
 
   // Sincronizar el form con el reporte cargado (patrón "reset on prop change" recomendado por React)
@@ -123,8 +125,12 @@ export function ReporteDetailView() {
       comentario: "",
       solucion: item.solucion ?? "",
       tecnicosAsignadosIds: item.tecnicosAsignadosIds,
+      responsableResolucionId: "",
+      colaboradoresResolucionIds: [],
     })
   }
+
+  const nuevaResolucion = !!item && !["resuelto", "cerrado"].includes(item.estado) && ["resuelto", "cerrado"].includes(estadoForm.estado)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -194,6 +200,7 @@ export function ReporteDetailView() {
         estado: estadoForm.estado,
         comentario: estadoForm.comentario || undefined,
         solucion: estadoForm.solucion || undefined,
+        ...(nuevaResolucion ? { responsableResolucionId: estadoForm.responsableResolucionId, colaboradoresResolucionIds: estadoForm.colaboradoresResolucionIds } : {}),
         tecnicosAsignadosIds:
           puedeAsignar
             ? estadoForm.tecnicosAsignadosIds
@@ -202,7 +209,7 @@ export function ReporteDetailView() {
       {
         onSuccess: () => {
           toast.success("Estado actualizado correctamente")
-          setEstadoForm((s) => ({ ...s, comentario: "" }))
+          setEstadoForm((s) => ({ ...s, comentario: "", responsableResolucionId: "", colaboradoresResolucionIds: [] }))
         },
         onError: (err: unknown) =>
           toast.error((err as Error).message || "Error al cambiar estado"),
@@ -311,6 +318,8 @@ export function ReporteDetailView() {
               <Field icon={Wrench} label="Tipo de tarea" value={item.tipoTarea?.nombre} />
               <Field icon={Briefcase} label="Área" value={item.area?.nombre} />
               <Field icon={MapPin} label="Ubicación" value={item.ubicacion} />
+              {item.reincidenciaDe && <Field icon={History} label="Reincidencia del reporte" value={item.reincidenciaDe.codigo} />}
+
               <Field icon={User} label="Usuario afectado" value={item.usuarioNombre} />
               <Field icon={Briefcase} label="Cargo del usuario" value={item.usuarioCargo} />
               <Field
@@ -603,6 +612,18 @@ export function ReporteDetailView() {
                     />
                   </div>
 
+                  {nuevaResolucion && (
+                    <div className="space-y-3 rounded-lg border p-3">
+                      <Label htmlFor="responsable-resolucion">Responsable de la solución *</Label>
+                      <Select value={estadoForm.responsableResolucionId} onValueChange={(id) => setEstadoForm((s) => ({ ...s, responsableResolucionId: id, colaboradoresResolucionIds: s.colaboradoresResolucionIds.filter((c) => c !== id) }))}>
+                        <SelectTrigger id="responsable-resolucion"><SelectValue placeholder="Quién realizó la solución" /></SelectTrigger>
+                        <SelectContent>{(tecnicos?.items ?? []).map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
+                      </Select>
+                      <TecnicosSelector label="Colaboradores de la solución (opcional)" opciones={(tecnicos?.items ?? []).filter((t) => t.id !== estadoForm.responsableResolucionId)} value={estadoForm.colaboradoresResolucionIds} onChange={(ids) => setEstadoForm((s) => ({ ...s, colaboradoresResolucionIds: ids }))} disabled={cambiarEstado.isPending} />
+                      <p className="text-xs text-muted-foreground">Registra quién intervino realmente. No cambia las asignaciones del reporte.</p>
+                    </div>
+                  )}
+
                   {puedeAsignar && (
                     <div className="space-y-1.5">
                       <TecnicosSelector
@@ -618,7 +639,7 @@ export function ReporteDetailView() {
                   <Button
                     type="submit"
                     className="w-full gap-2"
-                    disabled={cambiarEstado.isPending}
+                    disabled={cambiarEstado.isPending || (nuevaResolucion && !estadoForm.responsableResolucionId)}
                   >
                     {cambiarEstado.isPending ? "Actualizando…" : "Actualizar estado"}
                   </Button>
@@ -668,6 +689,13 @@ export function ReporteDetailView() {
                             {fmtFecha(h.fecha)}
                           </span>
                         </div>
+                        {!["resuelto", "cerrado"].includes(h.estadoAnterior ?? "") && ["resuelto", "cerrado"].includes(h.estadoNuevo) && (
+                          <div className="mt-2 space-y-1 text-xs">
+                            <p>Responsable de la solución: {h.responsable?.name ?? "Sin registrar"}</p>
+                            {!!h.colaboradores?.length && <p>Colaboradores: {h.colaboradores.map((t) => t.name).join(", ")}</p>}
+                            {h.solucionRegistrada && <p className="whitespace-pre-wrap">Solución registrada: {h.solucionRegistrada}</p>}
+                          </div>
+                        )}
                         {h.comentario && (
                           <p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">
                             “{h.comentario}”

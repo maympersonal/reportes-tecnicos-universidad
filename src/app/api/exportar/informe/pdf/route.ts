@@ -1,9 +1,12 @@
+import { periodoEstadistico } from "@/lib/estadisticas-operativas"
+import { cargarOperativas } from "@/lib/estadisticas-operativas-db"
+import { tablasOperativas } from "@/lib/exportar-operativas"
 import { reportesDelTecnico } from "@/lib/tecnicos-reporte"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserFromRequest } from "@/lib/auth"
 import { INSTITUCION } from "@/lib/constants"
-import { visibilityWhere } from "@/lib/stats"
+import { visibilityWhere, dateWhere } from "@/lib/stats"
 import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
 
@@ -12,7 +15,11 @@ export async function GET(req: NextRequest) {
   const user = await getUserFromRequest(req)
   if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   const sp = req.nextUrl.searchParams
-  const where = { ...visibilityWhere(user) }
+  let periodo
+  try { periodo = periodoEstadistico(sp.get("desde"), sp.get("hasta")) }
+  catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 400 }) }
+  const operativas = await cargarOperativas(user, periodo)
+  const where = { ...visibilityWhere(user), ...dateWhere(sp.get("desde"), sp.get("hasta")) }
 
   const [
     total, pendientes, enProceso, resueltos, cerrados, criticosAbiertos,
@@ -179,6 +186,20 @@ export async function GET(req: NextRequest) {
   doc.text(`Fecha: ${new Date().toLocaleString("es-ES")}`, 15, H - 18)
   doc.text(`Contacto: ${INSTITUCION.correo}`, W - 15, H - 18, { align: "right" })
   doc.text(`© ${new Date().getFullYear()} ${INSTITUCION.direccion} · ${INSTITUCION.ley}`, W / 2, H - 8, { align: "center" })
+
+  for (const tabla of tablasOperativas(operativas)) {
+    doc.addPage()
+    drawHeader(doc, tabla.nombre)
+    doc.setFontSize(9)
+    doc.setTextColor(40, 40, 40)
+    const nota = doc.splitTextToSize(`${operativas.periodo.desde} a ${operativas.periodo.hasta}. ${tabla.descripcion}`, W - 30)
+    doc.text(nota, 15, 32)
+    autoTable(doc, {
+      startY: 35 + nota.length * 4,
+      head: [tabla.headers], body: tabla.rows.length ? tabla.rows : [["Sin registros"]],
+      headStyles: { fillColor: [16, 122, 87] }, styles: { fontSize: 8, cellPadding: 2.5 },
+    })
+  }
 
   const buf = doc.output("arraybuffer")
   return new NextResponse(buf, {

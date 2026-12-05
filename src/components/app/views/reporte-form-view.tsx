@@ -70,6 +70,7 @@ type FormState = {
   usuarioCorreo: string
   descripcion: string
   solucion: string
+  reincidenciaDeCodigo: string
   tecnicosAsignadosIds: string[]
   equipos: Equipo[]
 }
@@ -94,6 +95,7 @@ const emptyForm: FormState = {
   usuarioCorreo: "",
   descripcion: "",
   solucion: "",
+  reincidenciaDeCodigo: "",
   tecnicosAsignadosIds: [],
   equipos: [],
 }
@@ -178,6 +180,7 @@ export function ReporteFormView() {
       usuarioCorreo: r.usuarioCorreo ?? "",
       descripcion: r.descripcion ?? "",
       solucion: r.solucion ?? "",
+      reincidenciaDeCodigo: r.reincidenciaDe?.codigo ?? "",
       tecnicosAsignadosIds: r.tecnicosAsignadosIds,
       equipos: r.equipos?.length
         ? (r.equipos as EquipoReporteDTO[]).map((e) => ({
@@ -353,6 +356,7 @@ export function ReporteFormView() {
         areaId: form.areaId,
         prioridad: form.prioridad,
         ubicacion: form.ubicacion || null,
+        reincidenciaDeCodigo: form.reincidenciaDeCodigo.trim() || null,
         usuarioNombre: form.usuarioNombre.trim(),
         usuarioCargo: form.usuarioCargo.trim() || null,
         usuarioCorreo: form.usuarioCorreo.trim(),
@@ -793,6 +797,11 @@ export function ReporteFormView() {
                 placeholder="Describe el problema o solicitud con el mayor detalle posible…"
               />
             </div>
+          </SectionCard>
+
+          <SectionCard icon={MessageSquare} title="¿Es un problema recurrente?" description="Si este problema ya se reportó antes, vincúlalo para registrar su repetición.">
+            <Label htmlFor="reincidencia">Código del reporte anterior (opcional)</Label>
+            <Input id="reincidencia" className="mt-2" placeholder="RPT-2026-0001" value={form.reincidenciaDeCodigo} onChange={(e) => update("reincidenciaDeCodigo", e.target.value)} />
           </SectionCard>
 
           {isEdit && (

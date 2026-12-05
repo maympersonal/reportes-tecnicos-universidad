@@ -43,6 +43,7 @@ test("asignación múltiple con Prisma y SQLite: persistencia, permisos, notific
     "@/lib/auth": "src/lib/auth.ts", "@/lib/constants": "src/lib/constants.ts",
     "@/lib/tecnicos-reporte": "src/lib/tecnicos-reporte.ts",
     "@/lib/asignacion-reporte": "src/lib/asignacion-reporte.ts",
+    "@/lib/reincidencias": "src/lib/reincidencias.ts",
     "@/lib/codigo-reporte": "src/lib/codigo-reporte.ts",
     "@/lib/serialize": "src/lib/serialize.ts", "@/lib/stats": "src/lib/stats.ts",
     collection: "src/app/api/reportes/route.ts", report: "src/app/api/reportes/[id]/route.ts",
@@ -127,7 +128,7 @@ test("asignación múltiple con Prisma y SQLite: persistencia, permisos, notific
 
   await t.test("cambio de estado por segundo técnico notifica al creador y al resto", async () => {
     await clearNotifications()
-    assert.equal((await call("state", "POST", { estado: "resuelto" }, "bea", id)).status, 200)
+    assert.equal((await call("state", "POST", { estado: "resuelto", responsableResolucionId: "bea", colaboradoresResolucionIds: ["ana"] }, "bea", id)).status, 200)
     assert.deepEqual(await notified(id), ["admin", "ana"])
   })
 

@@ -1,3 +1,4 @@
+import { prepararReincidencia } from "@/lib/reincidencias"
 import { prepararAsignacion } from "@/lib/asignacion-reporte"
 import { idsTecnicos } from "@/lib/tecnicos-reporte"
 import { NextRequest, NextResponse } from "next/server"
@@ -20,7 +21,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       creadoPor: true,
       equipos: true,
       archivos: true,
-      historial: { include: { usuario: true }, orderBy: { fecha: "asc" } },
+      reincidenciaDe: { select: { id: true, codigo: true } },
+      historial: { include: { usuario: true, responsable: true, colaboradores: true }, orderBy: { fecha: "asc" } },
     },
   })
   if (!r) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
@@ -64,7 +66,11 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     equipos,
   } = body as Record<string, unknown>
 
+  const reincidencia = await prepararReincidencia(body.reincidenciaDeCodigo, user, r)
+  if (reincidencia.error) return NextResponse.json({ error: reincidencia.error }, { status: 400 })
+
   const data: Record<string, unknown> = {}
+  if (reincidencia.id !== undefined) data.reincidenciaDeId = reincidencia.id
   if (tipoTareaId !== undefined) data.tipoTareaId = tipoTareaId
   if (descripcion !== undefined) data.descripcion = descripcion
   if (solucion !== undefined) data.solucion = solucion
@@ -92,7 +98,8 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
       creadoPor: true,
       equipos: true,
       archivos: true,
-      historial: { include: { usuario: true }, orderBy: { fecha: "asc" } },
+      reincidenciaDe: { select: { id: true, codigo: true } },
+      historial: { include: { usuario: true, responsable: true, colaboradores: true }, orderBy: { fecha: "asc" } },
     },
   })
 
@@ -132,7 +139,8 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
         creadoPor: true,
         equipos: true,
         archivos: true,
-        historial: { include: { usuario: true }, orderBy: { fecha: "asc" } },
+        reincidenciaDe: { select: { id: true, codigo: true } },
+        historial: { include: { usuario: true, responsable: true, colaboradores: true }, orderBy: { fecha: "asc" } },
       },
     })
     if (reloaded) return NextResponse.json({ item: serializeReporte(reloaded) })
