@@ -49,6 +49,7 @@ export async function DELETE(req: NextRequest) {
   await db.user.update({
     where: { id: user.id },
     data: {
+      reportesCompartidos: { set: [] },
       name: "Usuario eliminado",
       email: `eliminado-${user.id.slice(0, 8)}@olvido.local`,
       username: `eliminado-${user.id.slice(0, 8)}`,

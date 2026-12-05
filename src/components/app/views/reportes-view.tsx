@@ -312,7 +312,7 @@ export function ReportesView() {
                 <TableHead className="hidden px-3 sm:table-cell">Área</TableHead>
                 <TableHead className="px-3">Estado</TableHead>
                 <TableHead className="px-3">Prioridad</TableHead>
-                <TableHead className="hidden px-3 md:table-cell">Técnico</TableHead>
+                <TableHead className="hidden px-3 md:table-cell">Técnicos</TableHead>
                 <TableHead className="hidden px-3 lg:table-cell">Fecha</TableHead>
                 <TableHead className="px-3 text-right">Acciones</TableHead>
               </TableRow>

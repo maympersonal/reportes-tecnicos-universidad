@@ -27,6 +27,7 @@ model User {
   sessions            Session[]
   reportesCreados     Reporte[]      @relation("ReporteCreador")
   reportesAsignados   Reporte[]      @relation("ReporteTecnico")
+  reportesCompartidos Reporte[]     @relation("ReporteTecnicos")
   archivosSubidos     ArchivoReporte[]
   historiales         HistorialEstado[]
   notificaciones      Notificacion[]
@@ -109,6 +110,8 @@ model Reporte {
   creadoPor           User        @relation("ReporteCreador", fields: [creadoPorId], references: [id])
   tecnicoAsignadoId   String?
   tecnicoAsignado     User?       @relation("ReporteTecnico", fields: [tecnicoAsignadoId], references: [id])
+  // La relación singular se conserva para las asignaciones anteriores.
+  tecnicosAsignados   User[]      @relation("ReporteTecnicos")
   fechaCreacion       DateTime    @default(now())
   fechaActualizacion  DateTime    @updatedAt
   fechaResolucion     DateTime?

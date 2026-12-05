@@ -1,3 +1,4 @@
+import { reportesDelTecnico } from "@/lib/tecnicos-reporte"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserFromRequest } from "@/lib/auth"
@@ -61,12 +62,13 @@ export async function GET(req: NextRequest) {
   // Hoja 4: Por técnico
   const tec = await db.user.findMany({
     where: { role: "tecnico", activo: true },
-    include: { reportesAsignados: { where, select: { estado: true, fechaCreacion: true, fechaResolucion: true } } },
+    include: { reportesCompartidos: { where, select: { id: true, estado: true, fechaCreacion: true, fechaResolucion: true } }, reportesAsignados: { where, select: { id: true, estado: true, fechaCreacion: true, fechaResolucion: true } } },
   })
   const porTec = tec.map((t) => {
-    const asignados = t.reportesAsignados.length
-    const resueltos = t.reportesAsignados.filter((r) => r.estado === "resuelto" || r.estado === "cerrado").length
-    const tiempos = t.reportesAsignados.filter((r) => r.fechaResolucion).map((r) => (r.fechaResolucion!.getTime() - r.fechaCreacion.getTime()) / 3_600_000)
+    const reportes = reportesDelTecnico(t)
+    const asignados = reportes.length
+    const resueltos = reportes.filter((r) => r.estado === "resuelto" || r.estado === "cerrado").length
+    const tiempos = reportes.filter((r) => r.fechaResolucion).map((r) => (r.fechaResolucion!.getTime() - r.fechaCreacion.getTime()) / 3_600_000)
     const prom = tiempos.length ? Math.round((tiempos.reduce((a, b) => a + b, 0) / tiempos.length) * 10) / 10 : 0
     return { Técnico: t.name, Asignados: asignados, Resueltos: resueltos, "Tiempo prom (h)": prom }
   })

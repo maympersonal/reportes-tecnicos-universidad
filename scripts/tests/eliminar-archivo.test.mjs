@@ -10,6 +10,7 @@ const sources = await Promise.all([
   "src/app/api/reportes/[id]/eliminar-archivo/[aid]/route.ts",
   "src/lib/auth.ts",
   "src/lib/constants.ts",
+  "src/lib/tecnicos-reporte.ts",
 ].map(async (path) => stripTypeScriptTypes(await readFile(new URL(path, root), "utf8"))))
 
 async function run({ role = "tecnico", permisos = null, relation = "creator", authenticated = true,
@@ -27,6 +28,7 @@ async function run({ role = "tecnico", permisos = null, relation = "creator", au
       id: "report-a",
       creadoPorId: relation === "creator" ? "user" : "other",
       tecnicoAsignadoId: relation === "assigned" ? "user" : "other",
+      tecnicosAsignados: relation === "shared" ? [{ id: "user" }] : [],
     } : null },
     archivoReporte: {
       delete: async ({ where }) => {
@@ -46,6 +48,7 @@ async function run({ role = "tecnico", permisos = null, relation = "creator", au
   const modules = {
     "next/server": mock({ NextRequest: Request, NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } }),
     "@/lib/db": mock({ db }),
+    "@/lib/tecnicos-reporte": new SourceTextModule(sources[3]),
     "@/lib/auth": new SourceTextModule(sources[1]),
     "@/lib/constants": new SourceTextModule(sources[2]),
     crypto: mock({ randomBytes() {}, scryptSync() {}, timingSafeEqual() {} }),
@@ -96,6 +99,7 @@ for (const [name, options, status] of [
 for (const [name, options] of [
   ["técnico creador", {}],
   ["técnico asignado", { relation: "assigned" }],
+  ["segundo técnico asignado", { relation: "shared" }],
   ["administrador", { role: "admin", relation: "unrelated" }],
   ["administrador con override vacío", { role: "admin", relation: "unrelated", permisos: "[]" }],
   ["auditor con permiso personalizado", { role: "auditor", permisos: '["reportes.editar"]' }],

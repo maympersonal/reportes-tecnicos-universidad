@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo } from "react"
+import { LoadError, ViewRecovery } from "@/components/app/view-recovery"
 import { motion } from "framer-motion"
 import {
   useResumen,
@@ -141,24 +142,29 @@ function EmptyState({ message }: { message: string }) {
 }
 
 export function EstadisticasView() {
+  return <ViewRecovery name="las estadísticas"><EstadisticasContent /></ViewRecovery>
+}
+
+function EstadisticasContent() {
   const [desde, setDesde] = useState<string>("")
   const [hasta, setHasta] = useState<string>("")
-  // Forzar animación de recharts la primera vez que se monta en la sesión
-  const [firstRender, setFirstRender] = useState(true)
-  useEffect(() => {
-    const t = setTimeout(() => setFirstRender(false), 50)
-    return () => clearTimeout(t)
-  }, [])
 
   // Filtros aplicados (en vivo para UX fluida)
   const desdeF = desde || undefined
   const hastaF = hasta || undefined
 
-  const { data: resumen, isLoading: loadingResumen } = useResumen(desdeF, hastaF)
-  const { data: porMes, isLoading: loadingMes } = usePorMes()
-  const { data: porTipo, isLoading: loadingTipo } = usePorTipo(desdeF, hastaF)
-  const { data: porArea, isLoading: loadingArea } = usePorArea(desdeF, hastaF)
-  const { data: porTecnico, isLoading: loadingTecnico } = usePorTecnico(desdeF, hastaF)
+  const resumenQuery = useResumen(desdeF, hastaF)
+  const mesQuery = usePorMes()
+  const tipoQuery = usePorTipo(desdeF, hastaF)
+  const areaQuery = usePorArea(desdeF, hastaF)
+  const tecnicoQuery = usePorTecnico(desdeF, hastaF)
+  const { data: resumen, isLoading: loadingResumen } = resumenQuery
+  const { data: porMes, isLoading: loadingMes } = mesQuery
+  const { data: porTipo, isLoading: loadingTipo } = tipoQuery
+  const { data: porArea, isLoading: loadingArea } = areaQuery
+  const { data: porTecnico, isLoading: loadingTecnico } = tecnicoQuery
+  const queries = [resumenQuery, mesQuery, tipoQuery, areaQuery, tecnicoQuery]
+  const failedQueries = queries.filter((query) => query.isError)
 
   const r = resumen
 
@@ -203,9 +209,6 @@ export function EstadisticasView() {
   const hayDatosTipo = (porTipo?.items ?? []).length > 0
   const hayDatosArea = (porArea?.items ?? []).length > 0
   const hayDatosTecnico = tecnicoData.length > 0
-
-  // Clave que cambia cuando se monta por primera vez → fuerza animación de recharts
-  const chartKey = firstRender ? "fresh" : "ready"
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -283,6 +286,13 @@ export function EstadisticasView() {
         </Card>
       </motion.div>
 
+      {failedQueries.length > 0 && (
+        <LoadError
+          retrying={failedQueries.some((query) => query.isFetching)}
+          onRetry={() => { void Promise.all(failedQueries.map((query) => query.refetch())) }}
+        />
+      )}
+
       {/* KPIs */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -349,9 +359,9 @@ export function EstadisticasView() {
         {loadingMes ? (
           <ChartSkeleton />
         ) : !hayDatosMes ? (
-          <EmptyState message="No hay datos mensuales disponibles" />
+          <EmptyState message={mesQuery.isError ? "Datos mensuales no disponibles" : "No hay datos mensuales disponibles"} />
         ) : (
-          <ResponsiveContainer key={`mes-${chartKey}`} width="100%" height={220}>
+          <ResponsiveContainer width="100%" height={220} minWidth={0} debounce={100}>
             <LineChart data={porMes?.items ?? []} margin={{ left: 0, right: 16, top: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.35} />
               <XAxis dataKey="label" fontSize={11} stroke="#94a3b8" />
@@ -369,9 +379,7 @@ export function EstadisticasView() {
                 strokeWidth={2.5}
                 dot={{ r: 3 }}
                 activeDot={{ r: 5 }}
-                isAnimationActive
-                animationDuration={900}
-                animationBegin={200}
+                isAnimationActive={false}
               />
               <Line
                 type="monotone"
@@ -382,9 +390,7 @@ export function EstadisticasView() {
                 dot={{ r: 3 }}
                 activeDot={{ r: 5 }}
                 strokeDasharray="5 4"
-                isAnimationActive
-                animationDuration={900}
-                animationBegin={350}
+                isAnimationActive={false}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -401,10 +407,10 @@ export function EstadisticasView() {
           {loadingTipo ? (
             <ChartSkeleton />
           ) : !hayDatosTipo ? (
-            <EmptyState message="Sin reportes en el rango" />
+            <EmptyState message={tipoQuery.isError ? "Datos por tipo no disponibles" : "Sin reportes en el rango"} />
           ) : (
             <>
-              <ResponsiveContainer key={`tipo-${chartKey}`} width="100%" height={200}>
+              <ResponsiveContainer width="100%" height={200} minWidth={0} debounce={100}>
                 <PieChart>
                   <Pie
                     data={porTipo?.items ?? []}
@@ -415,9 +421,7 @@ export function EstadisticasView() {
                     outerRadius={64}
                     innerRadius={32}
                     paddingAngle={2}
-                    isAnimationActive
-                    animationDuration={900}
-                    animationBegin={200}
+                    isAnimationActive={false}
                   >
                     {(porTipo?.items ?? []).map((_, i) => (
                       <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
@@ -453,9 +457,9 @@ export function EstadisticasView() {
           {loadingArea ? (
             <ChartSkeleton />
           ) : !hayDatosArea ? (
-            <EmptyState message="Sin reportes en el rango" />
+            <EmptyState message={areaQuery.isError ? "Datos por área no disponibles" : "Sin reportes en el rango"} />
           ) : (
-            <ResponsiveContainer key={`area-${chartKey}`} width="100%" height={240}>
+            <ResponsiveContainer width="100%" height={240} minWidth={0} debounce={100}>
               <BarChart
                 data={porArea?.items ?? []}
                 layout="vertical"
@@ -479,9 +483,7 @@ export function EstadisticasView() {
                   name="Reportes"
                   radius={[0, 4, 4, 0]}
                   fill={COLOR_TOTAL}
-                  isAnimationActive
-                  animationDuration={900}
-                  animationBegin={200}
+                  isAnimationActive={false}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -498,9 +500,9 @@ export function EstadisticasView() {
         {loadingTecnico ? (
           <ChartSkeleton />
         ) : !hayDatosTecnico ? (
-          <EmptyState message="No hay técnicos con reportes en el rango" />
+          <EmptyState message={tecnicoQuery.isError ? "Datos por técnico no disponibles" : "No hay técnicos con reportes en el rango"} />
         ) : (
-          <ResponsiveContainer key={`tec-${chartKey}`} width="100%" height={260}>
+          <ResponsiveContainer width="100%" height={260} minWidth={0} debounce={100}>
             <BarChart
               data={tecnicoData}
               margin={{ left: 0, right: 16, top: 8, bottom: 0 }}
@@ -518,18 +520,14 @@ export function EstadisticasView() {
                 name="Asignados"
                 fill={COLOR_ASIGNADOS}
                 radius={[4, 4, 0, 0]}
-                isAnimationActive
-                animationDuration={900}
-                animationBegin={200}
+                isAnimationActive={false}
               />
               <Bar
                 dataKey="resueltos"
                 name="Resueltos"
                 fill={COLOR_TOTAL}
                 radius={[4, 4, 0, 0]}
-                isAnimationActive
-                animationDuration={900}
-                animationBegin={350}
+                isAnimationActive={false}
               />
             </BarChart>
           </ResponsiveContainer>

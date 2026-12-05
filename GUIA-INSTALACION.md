@@ -297,6 +297,14 @@ sincronizan desde el LDAP universitario**: viven en la base local del servidor d
 > Después de **editar `prisma/schema.prisma`**: ejecuta `bun run db:push` (y `bun run db:generate`
 > si el editor marcara errores de tipos).
 
+**Actualización para asignar varios técnicos:** ejecuta `bun run db:push` y reinicia
+el servidor. En producción, vuelve a ejecutar `bun run build` antes de arrancarlo.
+El cambio agrega una tabla de relaciones y conserva los reportes y sus asignaciones
+actuales. En «Asignación» puedes marcar varios técnicos al crear, editar o cambiar
+el estado de un reporte, siempre que tengas el permiso de asignar técnicos.
+Las notificaciones, los filtros, las estadísticas y las exportaciones incluyen a
+todos los asignados. Desmarcar todas las casillas deja el reporte sin asignar.
+
 ---
 
 ## 10. Estructura del proyecto

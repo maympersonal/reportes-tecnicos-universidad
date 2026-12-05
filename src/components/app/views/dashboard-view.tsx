@@ -311,7 +311,7 @@ export function DashboardView() {
                   <th className="px-4 py-2 font-medium">Tipo</th>
                   <th className="px-4 py-2 font-medium">Estado</th>
                   <th className="px-4 py-2 font-medium">Prioridad</th>
-                  <th className="px-4 py-2 font-medium">Técnico</th>
+                  <th className="px-4 py-2 font-medium">Técnicos</th>
                   <th className="px-4 py-2 font-medium">Fecha</th>
                 </tr>
               </thead>

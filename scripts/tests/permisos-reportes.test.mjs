@@ -7,6 +7,8 @@ import { SourceTextModule, SyntheticModule } from "node:vm"
 const root = new URL("../../", import.meta.url)
 const files = {
   auth: "src/lib/auth.ts",
+  tecnicos: "src/lib/tecnicos-reporte.ts",
+  asignacion: "src/lib/asignacion-reporte.ts",
   constants: "src/lib/constants.ts",
   codigo: "src/lib/codigo-reporte.ts",
   collection: "src/app/api/reportes/route.ts",
@@ -24,6 +26,7 @@ async function setup({ role = "tecnico", permisos = null, authenticated = true, 
   const writes = []
   const matches = (row, where) => Object.entries(where).every(([key, value]) => {
     if (key === "AND") return value.every((part) => matches(row, part))
+    if (key === "tecnicosAsignados") return (row[key] ?? []).some((t) => matches(t, value.some))
     if (key === "OR") return value.some((part) => matches(row, part))
     if (value && typeof value === "object" && "contains" in value) return String(row[key] ?? "").includes(value.contains)
     return row[key] === value
@@ -42,7 +45,7 @@ async function setup({ role = "tecnico", permisos = null, authenticated = true, 
       delete: async () => { writes.push("deleted"); return report },
     },
     user: {
-      findMany: async () => [],
+      findMany: async ({ where } = {}) => (where?.id?.in ?? []).map((id) => ({ id })),
       findFirst: async () => null,
       findUnique: async () => ({ id: "target", role: "tecnico" }),
       create: async ({ data }) => { writes.push(data); return { ...user, ...data } },
@@ -57,6 +60,8 @@ async function setup({ role = "tecnico", permisos = null, authenticated = true, 
   const modules = {
     "next/server": mock({ NextRequest: Request, NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } }),
     "@/lib/db": mock({ db }),
+    "@/lib/tecnicos-reporte": new SourceTextModule(sources.tecnicos),
+    "@/lib/asignacion-reporte": new SourceTextModule(sources.asignacion),
     "@/lib/codigo-reporte": new SourceTextModule(sources.codigo),
     "@/lib/auth": new SourceTextModule(sources.auth),
     "@/lib/constants": new SourceTextModule(sources.constants),

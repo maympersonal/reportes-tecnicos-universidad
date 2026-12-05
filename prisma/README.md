@@ -34,6 +34,30 @@ revierte también la reserva. El número puede superar los cuatro dígitos.
 workers independientes, además de pruebas de la transacción del endpoint con
 un adaptador de prueba. No modifica `db/custom.db`.
 
+## Varios técnicos por reporte
+
+Al actualizar una instalación, ejecuta `npm run db:push` y reinicia el servidor
+(en producción, ejecuta también `npm run build`). Se agrega la tabla de relaciones
+`_ReporteTecnicos` sin borrar datos. Las asignaciones singulares anteriores siguen
+siendo válidas, sin necesitar un traslado de datos.
+
+El formulario de creación/edición y el cambio de estado permiten seleccionar
+varios técnicos con el permiso `reportes.asignar`. La API recibe
+`tecnicosAsignadosIds: ["id1", "id2"]`; una lista vacía desasigna a todos y omitir
+el campo conserva la asignación al editar. No se admiten nuevos técnicos inactivos,
+identificadores inexistentes ni usuarios de otro rol. Se pueden conservar técnicos
+ya asignados que hayan sido desactivados. El campo singular `tecnicoAsignadoId`
+sigue disponible para clientes anteriores y reemplaza la asignación completa.
+
+Todos los asignados tienen acceso según sus permisos y reciben las notificaciones
+de creación/cambio de estado; al editar se notifica a los nuevos asignados. Las
+exportaciones muestran todos los nombres. Un reporte compartido cuenta una vez
+para cada técnico en estadísticas y ranking, y una sola vez en los totales generales.
+
+`scripts/tests/tecnicos-reportes.test.mjs` prueba estos flujos con Prisma y una base
+SQLite temporal. Requiere las dependencias instaladas y el cliente generado;
+`npm test` la ejecuta junto con las pruebas existentes.
+
 ## Ejemplos opcionales
 
 ```bash

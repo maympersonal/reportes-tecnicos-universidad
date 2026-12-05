@@ -1,9 +1,10 @@
+import { reportesDelTecnico, asignadoWhere } from "@/lib/tecnicos-reporte"
 import { db } from "@/lib/db"
 import { tienePermiso } from "@/lib/auth"
 
 export function visibilityWhere(user: { id: string; role: string; permisos: string | null }) {
   if (!tienePermiso(user, "reportes.ver_todos")) {
-    return { OR: [{ creadoPorId: user.id }, { tecnicoAsignadoId: user.id }] }
+    return { OR: [{ creadoPorId: user.id }, asignadoWhere(user.id)] }
   }
   return {}
 }
@@ -35,23 +36,22 @@ export async function buildRanking(user: { id: string; role: string }) {
   const tecnicos = await db.user.findMany({
     where: { role: "tecnico", activo: true },
     include: {
-      reportesAsignados: {
-        where: { estado: { in: ["resuelto", "cerrado"] } },
-        select: { fechaCreacion: true, fechaResolucion: true },
-      },
-      _count: { select: { reportesAsignados: true } },
+      reportesAsignados: { select: { id: true, estado: true, fechaCreacion: true, fechaResolucion: true } },
+      reportesCompartidos: { select: { id: true, estado: true, fechaCreacion: true, fechaResolucion: true } },
     },
   })
 
   const rows = tecnicos.map((t) => {
-    const resueltos = t.reportesAsignados.length
-    const tiempos = t.reportesAsignados
+    const reportes = reportesDelTecnico(t)
+    const cerrados = reportes.filter((r) => r.estado === "resuelto" || r.estado === "cerrado")
+    const resueltos = cerrados.length
+    const tiempos = cerrados
       .filter((r) => r.fechaResolucion)
       .map((r) => (r.fechaResolucion!.getTime() - r.fechaCreacion.getTime()) / 3_600_000)
     const tiempoProm = tiempos.length ? Math.round((tiempos.reduce((a, b) => a + b, 0) / tiempos.length) * 10) / 10 : null
     const estrellas = estrellasSegun(resueltos)
     const score = computeScore(resueltos, tiempoProm, estrellas)
-    const asignados = t._count.reportesAsignados
+    const asignados = reportes.length
     return {
       id: t.id,
       name: t.name,

@@ -1,3 +1,4 @@
+import { nombresTecnicos, idsTecnicos } from "@/lib/tecnicos-reporte"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserFromRequest, tienePermiso } from "@/lib/auth"
@@ -16,13 +17,13 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   const r = await db.reporte.findUnique({
     where: { id },
     include: {
-      tipoTarea: true, area: true, tecnicoAsignado: true, creadoPor: true,
+      tipoTarea: true, area: true, tecnicoAsignado: true, tecnicosAsignados: true, creadoPor: true,
       equipos: true, archivos: true,
       historial: { include: { usuario: true }, orderBy: { fecha: "asc" } },
     },
   })
   if (!r) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
-  if (!tienePermiso(user, "reportes.ver_todos") && r.creadoPorId !== user.id && r.tecnicoAsignadoId !== user.id) {
+  if (!tienePermiso(user, "reportes.ver_todos") && r.creadoPorId !== user.id && !idsTecnicos(r).includes(user.id)) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 })
   }
 
@@ -44,7 +45,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     ["Usuario afectado", r.usuarioNombre],
     ["Cargo", r.usuarioCargo ?? "—"],
     ["Correo", r.usuarioCorreo],
-    ["Técnico asignado", r.tecnicoAsignado?.name ?? "Sin asignar"],
+    ["Técnicos asignados", nombresTecnicos(r) ?? "Sin asignar"],
     ["Creado por", r.creadoPor?.name ?? "Anonimizado"],
     ["Fecha creación", fmtFecha(r.fechaCreacion)],
     ["Fecha resolución", fmtFecha(r.fechaResolucion)],

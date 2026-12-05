@@ -1,3 +1,4 @@
+import { idsTecnicos } from "@/lib/tecnicos-reporte"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserFromRequest, tienePermiso } from "@/lib/auth"
@@ -12,12 +13,12 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   const { id } = await ctx.params
 
-  const r = await db.reporte.findUnique({ where: { id } })
+  const r = await db.reporte.findUnique({ where: { id }, include: { tecnicosAsignados: true } })
   if (!r) return NextResponse.json({ error: "No encontrado" }, { status: 404 })
   if (!tienePermiso(user, "reportes.editar")) {
     return NextResponse.json({ error: "Sin permiso para editar reportes" }, { status: 403 })
   }
-  if (!tienePermiso(user, "reportes.ver_todos") && r.creadoPorId !== user.id && r.tecnicoAsignadoId !== user.id) {
+  if (!tienePermiso(user, "reportes.ver_todos") && r.creadoPorId !== user.id && !idsTecnicos(r).includes(user.id)) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 })
   }
 
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     include: {
       tipoTarea: true,
       area: true,
-      tecnicoAsignado: true,
+      tecnicoAsignado: true, tecnicosAsignados: true,
       creadoPor: true,
       equipos: true,
       archivos: true,

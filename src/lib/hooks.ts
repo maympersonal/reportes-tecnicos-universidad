@@ -18,6 +18,8 @@ export type ReporteLite = {
   creadoPorNombre: string
   tecnicoNombre: string | null
   tecnicoAsignadoId: string | null
+  tecnicosAsignadosIds: string[]
+  tecnicosAsignados: { id: string; name: string }[]
   fechaCreacion: string
   fechaActualizacion: string
   fechaResolucion: string | null
@@ -181,7 +183,7 @@ export function useCambiarEstado(id: string) {
   const userId = useAppStore((s) => s.user?.id)
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (body: { estado: string; comentario?: string; solucion?: string; tecnicoAsignadoId?: string | null }) =>
+    mutationFn: async (body: { estado: string; comentario?: string; solucion?: string; tecnicosAsignadosIds?: string[] }) =>
       apiFetch<{ item: ReporteFull }>(`/reportes/${id}/cambiar-estado`, { method: "POST", body: JSON.stringify(body) }),
     onSuccess: (res) => {
       qc.setQueryData(["reporte", userId, id], res)

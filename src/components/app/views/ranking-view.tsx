@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react"
 import { motion, AnimatePresence, type Variants } from "framer-motion"
 import { useRanking } from "@/lib/hooks"
+import { LoadError, ViewRecovery } from "@/components/app/view-recovery"
 import { useAppStore } from "@/lib/store"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -103,8 +104,9 @@ function PodiumCard({ item, position, isTop }: { item: RankItem; position: numbe
 
   useEffect(() => {
     if (isTop) {
-      const t = setTimeout(() => setConfettiFire(true), 600)
-      return () => clearTimeout(t)
+      const start = setTimeout(() => setConfettiFire(true), 600)
+      const stop = setTimeout(() => setConfettiFire(false), 3000)
+      return () => { clearTimeout(start); clearTimeout(stop) }
     }
   }, [isTop])
 
@@ -146,7 +148,7 @@ function PodiumCard({ item, position, isTop }: { item: RankItem; position: numbe
             >
               <motion.span
                 animate={{ y: [0, -5, 0], rotate: [-4, 4, -4] }}
-                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                transition={{ duration: 2.4, repeat: 2, ease: "easeInOut" }}
                 className="inline-block drop-shadow"
                 aria-hidden
               >
@@ -274,6 +276,10 @@ const tableRowVariate: Variants = {
 }
 
 export function RankingView() {
+  return <ViewRecovery name="el ranking"><RankingContent /></ViewRecovery>
+}
+
+function RankingContent() {
   const setView = useAppStore((s) => s.setView)
   const [query, setQuery] = useState("")
   const [debounced, setDebounced] = useState("")
@@ -285,7 +291,7 @@ export function RankingView() {
     return () => clearTimeout(t)
   }, [query])
 
-  const { data, isLoading } = useRanking(debounced || undefined)
+  const { data, isLoading, isError, isFetching, refetch } = useRanking(debounced || undefined)
   const items = useMemo<RankItem[]>(() => (data?.items ?? []) as RankItem[], [data])
   const top3 = items.slice(0, 3)
   const resto = items.slice(3)
@@ -356,6 +362,8 @@ export function RankingView() {
         </Card>
       </MotionCard>
 
+      {isError && <LoadError retrying={isFetching} onRetry={() => { void refetch() }} />}
+
       <AnimatePresence mode="wait">
         {isLoading ? (
           <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -367,7 +375,7 @@ export function RankingView() {
               </Card>
             )}
           </motion.div>
-        ) : items.length === 0 ? (
+        ) : isError && !data ? null : items.length === 0 ? (
           <motion.div key="empty" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
             <Card>
               <CardContent className="flex flex-col items-center justify-center gap-2 py-12 text-center sm:py-16">

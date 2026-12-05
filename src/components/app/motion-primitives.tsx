@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, useMotionValue, useTransform, animate, type Variants } from "framer-motion"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo } from "react"
 
 // --- CountUp: anima un número de 0 a value ---
 export function CountUp({
@@ -22,21 +22,15 @@ export function CountUp({
     const n = decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString("es-ES")
     return `${n}${suffix}`
   })
-  const [display, setDisplay] = useState("0")
-
   useEffect(() => {
     const controls = animate(count, value, {
       duration,
       ease: [0.16, 1, 0.3, 1],
     })
-    const unsub = rounded.on("change", (v) => setDisplay(v))
-    return () => {
-      controls.stop()
-      unsub()
-    }
-  }, [value, duration, count, rounded])
+    return () => controls.stop()
+  }, [value, duration, count])
 
-  return <span className={className}>{display}</span>
+  return <motion.span className={className}>{rounded}</motion.span>
 }
 
 // --- Confetti: ráfaga de partículas desde el centro (para el #1 del podio) ---

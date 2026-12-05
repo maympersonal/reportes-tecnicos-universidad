@@ -1,3 +1,4 @@
+import { tecnicosReporte, nombresTecnicos, idsTecnicos } from "@/lib/tecnicos-reporte"
 import type { Reporte, User, Area, TipoTarea, EquipoReporte, ArchivoReporte, HistorialEstado } from "@prisma/client"
 
 export type ReporteFull = Reporte & {
@@ -5,6 +6,7 @@ export type ReporteFull = Reporte & {
   area: Area
   creadoPor: User | null
   tecnicoAsignado: User | null
+  tecnicosAsignados: User[]
   equipos: EquipoReporte[]
   archivos: ArchivoReporte[]
   historial: (HistorialEstado & { usuario: User | null })[]
@@ -36,7 +38,9 @@ export function serializeReporte(r: ReporteFull) {
     creadoPorId: r.creadoPorId,
     creadoPorNombre: r.creadoPor?.name ?? "Anonimizado",
     tecnicoAsignadoId: r.tecnicoAsignadoId,
-    tecnicoNombre: r.tecnicoAsignado?.name ?? null,
+    tecnicoNombre: nombresTecnicos(r),
+    tecnicosAsignados: tecnicosReporte(r),
+    tecnicosAsignadosIds: idsTecnicos(r),
     fechaCreacion: r.fechaCreacion.toISOString(),
     fechaActualizacion: r.fechaActualizacion.toISOString(),
     fechaResolucion: r.fechaResolucion ? r.fechaResolucion.toISOString() : null,
@@ -74,6 +78,7 @@ export function serializeReporteLite(r: Reporte & {
   tipoTarea: TipoTarea | null
   area: Area | null
   tecnicoAsignado: User | null
+  tecnicosAsignados: User[]
   creadoPor: User | null
 }) {
   const horas = r.fechaResolucion
@@ -91,7 +96,9 @@ export function serializeReporteLite(r: Reporte & {
     prioridad: r.prioridad,
     estado: r.estado,
     creadoPorNombre: r.creadoPor?.name ?? "Anonimizado",
-    tecnicoNombre: r.tecnicoAsignado?.name ?? null,
+    tecnicoNombre: nombresTecnicos(r),
+    tecnicosAsignados: tecnicosReporte(r),
+    tecnicosAsignadosIds: idsTecnicos(r),
     tecnicoAsignadoId: r.tecnicoAsignadoId,
     fechaCreacion: r.fechaCreacion.toISOString(),
     fechaActualizacion: r.fechaActualizacion.toISOString(),

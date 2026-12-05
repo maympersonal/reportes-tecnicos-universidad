@@ -1,5 +1,7 @@
 "use client"
 
+import { TecnicosSelector } from "@/components/app/tecnicos-selector"
+
 import { useRef, useState } from "react"
 import { useAppStore } from "@/lib/store"
 import {
@@ -108,7 +110,7 @@ export function ReporteDetailView() {
     estado: "",
     comentario: "",
     solucion: "",
-    tecnicoAsignadoId: "",
+    tecnicosAsignadosIds: [] as string[],
   })
 
   // Sincronizar el form con el reporte cargado (patrón "reset on prop change" recomendado por React)
@@ -120,7 +122,7 @@ export function ReporteDetailView() {
       estado: item.estado,
       comentario: "",
       solucion: item.solucion ?? "",
-      tecnicoAsignadoId: item.tecnicoAsignadoId ?? "",
+      tecnicosAsignadosIds: item.tecnicosAsignadosIds,
     })
   }
 
@@ -192,9 +194,9 @@ export function ReporteDetailView() {
         estado: estadoForm.estado,
         comentario: estadoForm.comentario || undefined,
         solucion: estadoForm.solucion || undefined,
-        tecnicoAsignadoId:
+        tecnicosAsignadosIds:
           puedeAsignar
-            ? estadoForm.tecnicoAsignadoId || null
+            ? estadoForm.tecnicosAsignadosIds
             : undefined,
       },
       {
@@ -325,7 +327,7 @@ export function ReporteDetailView() {
                   ) : null
                 }
               />
-              <Field icon={UserCog} label="Técnico asignado" value={item.tecnicoNombre ?? "Sin asignar"} />
+              <Field icon={UserCog} label="Técnicos asignados" value={item.tecnicoNombre ?? "Sin asignar"} />
               <Field icon={User} label="Creado por" value={item.creadoPorNombre} />
               <Field icon={Calendar} label="Fecha de creación" value={fmtFecha(item.fechaCreacion)} />
               <Field
@@ -603,30 +605,13 @@ export function ReporteDetailView() {
 
                   {puedeAsignar && (
                     <div className="space-y-1.5">
-                      <Label htmlFor="tecnico" className="text-xs">
-                        Técnico asignado
-                      </Label>
-                      <Select
-                        value={estadoForm.tecnicoAsignadoId || "__none__"}
-                        onValueChange={(v) =>
-                          setEstadoForm((s) => ({
-                            ...s,
-                            tecnicoAsignadoId: v === "__none__" ? "" : v,
-                          }))
-                        }
-                      >
-                        <SelectTrigger id="tecnico" className="w-full">
-                          <SelectValue placeholder="Sin asignar" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="__none__">Sin asignar</SelectItem>
-                          {tecnicos?.items?.map((t) => (
-                            <SelectItem key={t.id} value={t.id}>
-                              {t.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <TecnicosSelector
+                        opciones={tecnicos?.items}
+                        asignados={item.tecnicosAsignados}
+                        value={estadoForm.tecnicosAsignadosIds}
+                        onChange={(ids) => setEstadoForm((s) => ({ ...s, tecnicosAsignadosIds: ids }))}
+                        disabled={cambiarEstado.isPending}
+                      />
                     </div>
                   )}
 

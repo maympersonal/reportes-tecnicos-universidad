@@ -1,3 +1,4 @@
+import { nombresTecnicos } from "@/lib/tecnicos-reporte"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserFromRequest } from "@/lib/auth"
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
 
   const rows = await db.reporte.findMany({
     where,
-    include: { tipoTarea: true, area: true, tecnicoAsignado: true, creadoPor: true },
+    include: { tipoTarea: true, area: true, tecnicoAsignado: true, tecnicosAsignados: true, creadoPor: true },
     orderBy: { fechaCreacion: "desc" },
   })
 
@@ -35,7 +36,7 @@ export async function GET(req: NextRequest) {
     "Correo": r.usuarioCorreo,
     "Prioridad": r.prioridad,
     "Estado": r.estado,
-    "Técnico": r.tecnicoAsignado?.name ?? "Sin asignar",
+    "Técnicos": nombresTecnicos(r) ?? "Sin asignar",
     "Creado por": r.creadoPor?.name ?? "Anonimizado",
     "Creación": r.fechaCreacion.toISOString().slice(0, 19).replace("T", " "),
     "Resolución": r.fechaResolucion ? r.fechaResolucion.toISOString().slice(0, 19).replace("T", " ") : "",

@@ -1,3 +1,4 @@
+import { reportesDelTecnico } from "@/lib/tecnicos-reporte"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserFromRequest } from "@/lib/auth"
@@ -12,17 +13,19 @@ export async function GET(req: NextRequest) {
   const tecnicos = await db.user.findMany({
     where: { role: "tecnico", activo: true },
     include: {
+      reportesCompartidos: { where, select: { id: true, estado: true, fechaCreacion: true, fechaResolucion: true } },
       reportesAsignados: {
         where,
-        select: { estado: true, fechaCreacion: true, fechaResolucion: true },
+        select: { id: true, estado: true, fechaCreacion: true, fechaResolucion: true },
       },
     },
   })
 
   const items = tecnicos.map((t) => {
-    const asignados = t.reportesAsignados.length
-    const resueltos = t.reportesAsignados.filter((r) => r.estado === "resuelto" || r.estado === "cerrado").length
-    const tiempos = t.reportesAsignados
+    const reportes = reportesDelTecnico(t)
+    const asignados = reportes.length
+    const resueltos = reportes.filter((r) => r.estado === "resuelto" || r.estado === "cerrado").length
+    const tiempos = reportes
       .filter((r) => r.fechaResolucion)
       .map((r) => (r.fechaResolucion!.getTime() - r.fechaCreacion.getTime()) / 3_600_000)
     const tiempoProm = tiempos.length ? Math.round((tiempos.reduce((a, b) => a + b, 0) / tiempos.length) * 10) / 10 : null

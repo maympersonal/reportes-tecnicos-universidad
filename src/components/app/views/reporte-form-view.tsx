@@ -1,5 +1,6 @@
 "use client"
 
+import { TecnicosSelector } from "@/components/app/tecnicos-selector"
 import { useState } from "react"
 import { useAppStore } from "@/lib/store"
 import {
@@ -69,7 +70,7 @@ type FormState = {
   usuarioCorreo: string
   descripcion: string
   solucion: string
-  tecnicoAsignadoId: string
+  tecnicosAsignadosIds: string[]
   equipos: Equipo[]
 }
 
@@ -93,7 +94,7 @@ const emptyForm: FormState = {
   usuarioCorreo: "",
   descripcion: "",
   solucion: "",
-  tecnicoAsignadoId: "",
+  tecnicosAsignadosIds: [],
   equipos: [],
 }
 
@@ -177,7 +178,7 @@ export function ReporteFormView() {
       usuarioCorreo: r.usuarioCorreo ?? "",
       descripcion: r.descripcion ?? "",
       solucion: r.solucion ?? "",
-      tecnicoAsignadoId: r.tecnicoAsignadoId ?? "",
+      tecnicosAsignadosIds: r.tecnicosAsignadosIds,
       equipos: r.equipos?.length
         ? (r.equipos as EquipoReporteDTO[]).map((e) => ({
             tipoEquipoId: e.tipoEquipoId ?? "",
@@ -360,7 +361,7 @@ export function ReporteFormView() {
       }
       if (isEdit) body.solucion = form.solucion.trim() || null
       if (puedeAsignar) {
-        body.tecnicoAsignadoId = form.tecnicoAsignadoId || null
+        body.tecnicosAsignadosIds = form.tecnicosAsignadosIds
       }
 
       const onSuccess = (res: { item: { id: string; codigo: string } }) => {
@@ -822,32 +823,18 @@ export function ReporteFormView() {
             <SectionCard
               icon={UserCog}
               title="Asignación"
-              description="Solo los administradores pueden asignar técnicos"
+              description="Selecciona los técnicos que atenderán el reporte"
             >
               <div className="space-y-1.5">
-                <Label htmlFor="tecnico" className="text-xs">
-                  Técnico asignado
-                </Label>
-                <Select
-                  value={form.tecnicoAsignadoId || "__none__"}
-                  onValueChange={(v) =>
-                    update("tecnicoAsignadoId", v === "__none__" ? "" : v)
-                  }
-                >
-                  <SelectTrigger id="tecnico" className="w-full">
-                    <SelectValue placeholder="Sin asignar" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">Sin asignar</SelectItem>
-                    {tecnicos?.items?.map((t) => (
-                      <SelectItem key={t.id} value={t.id}>
-                        {t.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <TecnicosSelector
+                  opciones={tecnicos?.items}
+                  asignados={repData?.item.tecnicosAsignados}
+                  value={form.tecnicosAsignadosIds}
+                  onChange={(ids) => update("tecnicosAsignadosIds", ids)}
+                  disabled={submitting}
+                />
                 <p className="text-[11px] text-muted-foreground">
-                  Se notificará al técnico seleccionado.
+                  Se notificará a los nuevos técnicos asignados.
                 </p>
               </div>
             </SectionCard>

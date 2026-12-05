@@ -1,3 +1,5 @@
+import { asignadoWhere } from "@/lib/tecnicos-reporte"
+import { prepararAsignacion } from "@/lib/asignacion-reporte"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { reservarCodigoReporte } from "@/lib/codigo-reporte"
@@ -25,7 +27,7 @@ export async function GET(req: NextRequest) {
   let vis: Record<string, unknown> = {}
   if (!tienePermiso(user, "reportes.ver_todos")) {
     vis = {
-      OR: [{ creadoPorId: user.id }, { tecnicoAsignadoId: user.id }],
+      OR: [{ creadoPorId: user.id }, asignadoWhere(user.id)],
     }
   }
 
@@ -34,7 +36,7 @@ export async function GET(req: NextRequest) {
   if (prioridad) where.prioridad = prioridad
   if (tipoTarea) where.tipoTareaId = tipoTarea
   if (area) where.areaId = area
-  if (tecnico) where.tecnicoAsignadoId = tecnico
+  if (tecnico) (where.AND as unknown[]).push(asignadoWhere(tecnico))
   if (desde || hasta) {
     where.fechaCreacion = {
       ...(desde ? { gte: new Date(desde) } : {}),
@@ -54,7 +56,7 @@ export async function GET(req: NextRequest) {
     db.reporte.count({ where }),
     db.reporte.findMany({
       where,
-      include: { tipoTarea: true, area: true, tecnicoAsignado: true, creadoPor: true },
+      include: { tipoTarea: true, area: true, tecnicoAsignado: true, tecnicosAsignados: true, creadoPor: true },
       orderBy: { fechaCreacion: "desc" },
       skip: (page - 1) * pageSize,
       take: pageSize,
@@ -88,7 +90,6 @@ export async function POST(req: NextRequest) {
     usuarioCorreo,
     usuarioCargo,
     prioridad = "media",
-    tecnicoAsignadoId,
     equipos = [],
   } = body as Record<string, unknown>
 
@@ -99,12 +100,9 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  if (tecnicoAsignadoId !== undefined && !tienePermiso(user, "reportes.asignar")) {
-    return NextResponse.json({ error: "Sin permiso para asignar técnicos" }, { status: 403 })
-  }
-
-  // La autorización de asignación se comprobó antes de guardar
-  const tecnicoId = tecnicoAsignadoId ? String(tecnicoAsignadoId) : null
+  const asignacion = await prepararAsignacion(body, user)
+  if (asignacion.error) return NextResponse.json({ error: asignacion.error }, { status: asignacion.status })
+  const tecnicosIds = asignacion.ids ?? []
 
   const reporte = await db.$transaction(async (tx) => {
     const codigo = await reservarCodigoReporte(tx, new Date().getFullYear())
@@ -129,7 +127,8 @@ export async function POST(req: NextRequest) {
             usuarioId: user.id,
           },
         },
-        tecnicoAsignadoId: tecnicoId,
+        tecnicoAsignadoId: tecnicosIds[0] ?? null,
+        tecnicosAsignados: { connect: tecnicosIds.map((id) => ({ id })) },
         equipos: Array.isArray(equipos) && equipos.length > 0
           ? { create: (equipos as Record<string, unknown>[]).map((e) => ({
               tipoEquipoId: (e.tipoEquipoId as string) || null,
@@ -144,7 +143,7 @@ export async function POST(req: NextRequest) {
       include: {
         tipoTarea: true,
         area: true,
-        tecnicoAsignado: true,
+        tecnicoAsignado: true, tecnicosAsignados: true,
         creadoPor: true,
         equipos: true,
         archivos: true,
@@ -153,10 +152,10 @@ export async function POST(req: NextRequest) {
     })
   })
 
-  // Notificaciones: a todos los administradores + técnico asignado (si hay)
+  // Notificaciones a administradores y a todos los técnicos asignados
   const admins = await db.user.findMany({ where: { role: "admin", activo: true } })
   const dest = new Set<string>(admins.map((a) => a.id))
-  if (tecnicoId) dest.add(tecnicoId)
+  for (const id of tecnicosIds) dest.add(id)
   // No notificarse a uno mismo
   dest.delete(user.id)
   if (dest.size > 0) {

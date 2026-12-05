@@ -1,3 +1,4 @@
+import { reportesDelTecnico } from "@/lib/tecnicos-reporte"
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getUserFromRequest } from "@/lib/auth"
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
     db.reporte.groupBy({ by: ["areaId"], where, _count: true }),
     db.user.findMany({
       where: { role: "tecnico", activo: true },
-      include: { reportesAsignados: { where, select: { estado: true, fechaCreacion: true, fechaResolucion: true } } },
+      include: { reportesCompartidos: { where, select: { id: true, estado: true, fechaCreacion: true, fechaResolucion: true } }, reportesAsignados: { where, select: { id: true, estado: true, fechaCreacion: true, fechaResolucion: true } } },
     }),
   ])
   const tipos = await db.tipoTarea.findMany()
@@ -45,9 +46,10 @@ export async function GET(req: NextRequest) {
   const porTipo = porTipoRows.map((g) => ({ tipo: ttMap.get(g.tipoTareaId) ?? "Otro", cantidad: g._count })).sort((a, b) => b.cantidad - a.cantidad)
   const porArea = porAreaRows.map((g) => ({ area: aMap.get(g.areaId) ?? "Sin área", cantidad: g._count })).sort((a, b) => b.cantidad - a.cantidad)
   const tecRank = tecnicos.map((t) => {
-    const res = t.reportesAsignados.filter((r) => r.estado === "resuelto" || r.estado === "cerrado").length
-    const asig = t.reportesAsignados.length
-    const ts = t.reportesAsignados.filter((r) => r.fechaResolucion).map((r) => (r.fechaResolucion!.getTime() - r.fechaCreacion.getTime()) / 3_600_000)
+    const reportes = reportesDelTecnico(t)
+    const res = reportes.filter((r) => r.estado === "resuelto" || r.estado === "cerrado").length
+    const asig = reportes.length
+    const ts = reportes.filter((r) => r.fechaResolucion).map((r) => (r.fechaResolucion!.getTime() - r.fechaCreacion.getTime()) / 3_600_000)
     const prom = ts.length ? Math.round((ts.reduce((a, b) => a + b, 0) / ts.length) * 10) / 10 : 0
     return { nombre: t.name, cargo: t.cargo, resueltos: res, asignados: asig, tiempo: prom }
   }).sort((a, b) => b.resueltos - a.resueltos)

@@ -70,7 +70,7 @@ export function NotificacionesButton() {
                 key={count}
                 initial={{ scale: 0 }}
                 animate={{ scale: [0, 1.3, 1] }}
-                transition={{ duration: 0.4, type: "spring", stiffness: 300 }}
+                transition={{ duration: 0.4, type: "tween", ease: "easeOut" }}
                 className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground"
               >
                 {count > 9 ? "9+" : count}
