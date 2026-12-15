@@ -72,7 +72,13 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     data.password = hashPassword(password)
   }
 
-  const updated = await db.user.update({ where: { id }, data })
+  const updated = await db.$transaction(async (tx) => {
+    const updated = await tx.user.update({ where: { id }, data })
+    if (data.password !== undefined) {
+      await tx.session.deleteMany({ where: { userId: id } })
+    }
+    return updated
+  })
   return NextResponse.json({ item: publicUser(updated) })
 }
 

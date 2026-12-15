@@ -66,28 +66,6 @@ export async function apiFetch<T = unknown>(
   return data as T
 }
 
-// Helper para subir archivos (FormData)
-export async function apiUpload<T = unknown>(path: string, formData: FormData): Promise<T> {
-  const token = useAppStore.getState().token
-  const headers: Record<string, string> = {}
-  if (token) headers["Authorization"] = `Bearer ${token}`
-  const res = await fetch(`${BASE}${path}`, { method: "POST", headers, body: formData })
-  const text = await res.text()
-  let data: unknown = null
-  try {
-    data = text ? JSON.parse(text) : null
-  } catch {
-    data = text
-  }
-  if (!res.ok) {
-    const msg =
-      (data !== null && typeof data === "object" && "error" in data && String(data.error)) ||
-      `Error ${res.status}`
-    throw new ApiError(msg, res.status, data)
-  }
-  return data as T
-}
-
 // Helper para descargar blobs (exportación)
 export async function apiDownload(path: string, filename: string) {
   const token = useAppStore.getState().token

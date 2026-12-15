@@ -121,13 +121,13 @@ export const TIPOS_EQUIPO_DEFAULT = [
   "Otros",
 ]
 
-// Niveles del ranking
+// Niveles para la puntuación compuesta del ranking (escala de 0 a 100).
 export const NIVELES = [
   { nombre: "Bronce", min: 0, color: "amber", icon: "🥉" },
-  { nombre: "Plata", min: 200, color: "slate", icon: "🥈" },
-  { nombre: "Oro", min: 400, color: "yellow", icon: "🥇" },
-  { nombre: "Platino", min: 700, color: "cyan", icon: "💎" },
-  { nombre: "Diamante", min: 1000, color: "fuchsia", icon: "🔷" },
+  { nombre: "Plata", min: 20, color: "slate", icon: "🥈" },
+  { nombre: "Oro", min: 40, color: "yellow", icon: "🥇" },
+  { nombre: "Platino", min: 70, color: "cyan", icon: "💎" },
+  { nombre: "Diamante", min: 90, color: "fuchsia", icon: "🔷" },
 ]
 
 export function getNivel(score: number) {

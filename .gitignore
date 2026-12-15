@@ -44,3 +44,6 @@ Thumbs.db
 # Artefactos de compilación de Next.js y TypeScript
 .next/
 *.tsbuildinfo
+
+# Base SQLite local, archivos auxiliares y copias de seguridad
+/db/

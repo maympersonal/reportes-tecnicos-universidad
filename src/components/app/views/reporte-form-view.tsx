@@ -13,8 +13,6 @@ import {
   useAreas,
   useTecnicos,
 } from "@/lib/hooks"
-import { apiFetch } from "@/lib/api"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { PRIORIDADES } from "@/lib/constants"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -61,7 +59,6 @@ type Equipo = {
 
 type FormState = {
   tipoTareaId: string
-  nuevoTipoTareaNombre: string
   areaId: string
   prioridad: string
   ubicacion: string
@@ -86,7 +83,6 @@ const emptyEquipo: Equipo = {
 
 const emptyForm: FormState = {
   tipoTareaId: "",
-  nuevoTipoTareaNombre: "",
   areaId: "",
   prioridad: "media",
   ubicacion: "",
@@ -147,17 +143,6 @@ export function ReporteFormView() {
   const crear = useCrearReporte()
   const actualizar = useActualizarReporte(selectedReporteId ?? "")
   const crearTipoEquipo = useCrearTipoEquipo()
-  const qc = useQueryClient()
-
-  // Mutación local para crear tipo de tarea (no existe hook dedicado en @/lib/hooks)
-  const crearTipoTarea = useMutation({
-    mutationFn: async (nombre: string) =>
-      apiFetch<{ item: { id: string; codigo: string; nombre: string } }>(
-        `/tipos-tarea`,
-        { method: "POST", body: JSON.stringify({ nombre }) }
-      ),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["tipos-tarea"] }),
-  })
 
   const [form, setForm] = useState<FormState>(() => ({
     ...emptyForm,
@@ -174,7 +159,6 @@ export function ReporteFormView() {
     const r = repData.item
     setForm({
       tipoTareaId: r.tipoTarea?.id ?? "",
-      nuevoTipoTareaNombre: "",
       areaId: r.area?.id ?? "",
       prioridad: r.prioridad ?? "media",
       ubicacion: r.ubicacion ?? "",
@@ -257,8 +241,6 @@ export function ReporteFormView() {
   const validate = (): string[] => {
     const errs: string[] = []
     if (!form.tipoTareaId) errs.push("El tipo de tarea es obligatorio")
-    else if (isTipoTareaOtros && !form.nuevoTipoTareaNombre.trim())
-      errs.push("Debes definir el nombre del nuevo tipo de tarea")
     if (!form.areaId) errs.push("El área es obligatoria")
     if (!form.usuarioNombre.trim()) errs.push("El nombre del usuario afectado es obligatorio")
     if (!form.usuarioCorreo.trim()) errs.push("El correo del usuario afectado es obligatorio")
@@ -287,35 +269,7 @@ export function ReporteFormView() {
 
     setSubmitting(true)
     try {
-      // --- 1. Resuelve tipo de tarea (crea nuevo si "Otros") ---
-      let tipoTareaId = form.tipoTareaId
-      if (isTipoTareaOtros) {
-        const nombre = form.nuevoTipoTareaNombre.trim()
-        // Dedup gracioso: si ya existe un tipo con el mismo nombre (case-insensitive),
-        // reutilizarlo en lugar de fallar por unique constraint de codigo.
-        const existing = tiposTarea?.items?.find(
-          (t) => t.nombre.trim().toLowerCase() === nombre.toLowerCase()
-        )
-        if (existing) {
-          tipoTareaId = existing.id
-          toast.info("Se usó un tipo de tarea existente con el mismo nombre")
-        } else {
-          try {
-            const res = await crearTipoTarea.mutateAsync(nombre)
-            tipoTareaId = res.item.id
-            toast.success(`Tipo de tarea "${nombre}" creado`)
-          } catch (err) {
-            // Si el POST falla (p.ej. unique constraint), intentar recuperar
-            // un tipo existente re-fetchando el catálogo.
-            const msg = (err as Error)?.message || "Error al crear el tipo de tarea"
-            toast.error(msg)
-            setErrors([msg])
-            return
-          }
-        }
-      }
-
-      // --- 2. Resuelve tipos de equipo por fila (crea nuevos si "Otros") ---
+      // Resuelve tipos de equipo por fila (crea nuevos si "Otros").
       const equiposPayload: Array<{
         tipoEquipoId: string | null
         tipoTexto: string | null
@@ -353,9 +307,9 @@ export function ReporteFormView() {
         })
       }
 
-      // --- 3. Construye el body del reporte ---
+      // Conserva el tipo seleccionado; la tarea se detalla en la descripción del reporte.
       const body: Record<string, unknown> = {
-        tipoTareaId,
+        tipoTareaId: form.tipoTareaId,
         areaId: form.areaId,
         prioridad: form.prioridad,
         ubicacion: form.ubicacion || null,
@@ -462,28 +416,15 @@ export function ReporteFormView() {
                   <SelectContent>
                     {tiposTarea?.items?.map((t) => (
                       <SelectItem key={t.id} value={t.id}>
-                        {t.codigo === "otros" ? "Otros (definir nuevo)" : t.nombre}
+                        {t.nombre}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 {isTipoTareaOtros && (
-                  <div className="mt-2 space-y-1">
-                    <Label htmlFor="nuevoTipoTarea" className="text-[11px] text-muted-foreground">
-                      Define el nuevo tipo de tarea{" "}
-                      <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="nuevoTipoTarea"
-                      value={form.nuevoTipoTareaNombre}
-                      onChange={(e) => update("nuevoTipoTareaNombre", e.target.value)}
-                      placeholder="Ej. Cambio de tóner, Limpieza de equipo…"
-                      autoFocus
-                    />
-                    <p className="text-[10px] text-muted-foreground">
-                      Se creará un nuevo tipo de tarea en el catálogo.
-                    </p>
-                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Detalla la tarea en la descripción del reporte. Se guardará con el tipo «Otros».
+                  </p>
                 )}
               </div>
 
@@ -895,9 +836,7 @@ export function ReporteFormView() {
                   <li>
                     Tipo:{" "}
                     {isTipoTareaOtros
-                      ? form.nuevoTipoTareaNombre
-                        ? `✓ Otros: ${form.nuevoTipoTareaNombre}`
-                        : "✗ sin nombre"
+                      ? "✓ Otros"
                       : form.tipoTareaId
                       ? "✓"
                       : "—"}

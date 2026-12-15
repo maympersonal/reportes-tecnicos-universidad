@@ -19,7 +19,7 @@ import {
 import {
   Search, Trophy, FileSpreadsheet, Crown, Eye, LayoutList, Medal, Star, Sparkles,
 } from "lucide-react"
-import { getNivel, INSTITUCION, type ViewKey } from "@/lib/constants"
+import { getNivel, NIVELES, INSTITUCION, type ViewKey } from "@/lib/constants"
 import { apiDownload } from "@/lib/api"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
@@ -546,12 +546,11 @@ function RankingContent() {
       <Card className="bg-muted/30">
         <CardContent className="flex flex-col gap-2 p-3 text-xs text-muted-foreground sm:p-4">
           <div className="flex items-center gap-2 font-medium text-foreground"><Medal className="h-4 w-4" /> Niveles de ranking</div>
+          <p>Puntuación de 0 a 100: hasta 60 puntos por reportes resueltos, 25 por tiempo y 15 por estrellas.</p>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <span>🥉 Bronce (0+)</span>
-            <span>🥈 Plata (200+)</span>
-            <span>🥇 Oro (400+)</span>
-            <span>💎 Platino (700+)</span>
-            <span>🔷 Diamante (1000+)</span>
+            {NIVELES.map((nivel) => (
+              <span key={nivel.nombre}>{nivel.icon} {nivel.nombre} ({nivel.min}+)</span>
+            ))}
           </div>
         </CardContent>
       </Card>

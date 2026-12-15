@@ -554,6 +554,11 @@ export function UsuariosDialog({
               autoComplete="new-password"
               className="font-mono"
             />
+            {mode === "edit" && (
+              <p className="text-xs text-muted-foreground">
+                Cambiar la contraseña cerrará todas las sesiones de esta cuenta. Será necesario iniciar sesión de nuevo.
+              </p>
+            )}
             {/* Checklist en vivo */}
             <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {reglasLive.map((r, i) => (

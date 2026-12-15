@@ -58,6 +58,7 @@ export function EliminarCuentaDialog({ open, onOpenChange }: { open: boolean; on
           <Alert variant="destructive">
             <AlertTitle>Atención</AlertTitle>
             <AlertDescription className="space-y-1 text-xs">
+              <p>• Antes de eliminar tu cuenta, debes agregar otro administrador activo o asignar ese rol a un usuario activo.</p>
               <p>• Tus reportes creados se conservarán pero se anonimizarán los datos del usuario afectado.</p>
               <p>• Se eliminarán tus sesiones y notificaciones.</p>
               <p>• Se desactivará la cuenta y se anonimizarán tus datos personales.</p>

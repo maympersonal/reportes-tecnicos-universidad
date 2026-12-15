@@ -2,13 +2,12 @@
 
 import { TecnicosSelector } from "@/components/app/tecnicos-selector"
 
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { useAppStore } from "@/lib/store"
 import {
   useReporte,
   useCambiarEstado,
   useEliminarArchivo,
-  useSubirArchivo,
   useTecnicos,
 } from "@/lib/hooks"
 import { apiDownload } from "@/lib/api"
@@ -28,7 +27,7 @@ import {
 import { BadgeEstado, BadgePrioridad } from "@/components/app/badge-estado"
 import { toast } from "sonner"
 import {
-  ArrowLeft, FileText, FileSpreadsheet, FileType, Pencil, Upload, Trash2,
+  ArrowLeft, FileText, FileSpreadsheet, FileType, Pencil, Trash2,
   Download, Paperclip, ClipboardList, User, Mail, Briefcase, MapPin,
   Wrench, Calendar, Clock, CheckCircle2, History, MessageSquare, UserCog,
   Tag, Inbox, FileBox,
@@ -103,7 +102,6 @@ export function ReporteDetailView() {
 
   const cambiarEstado = useCambiarEstado(id ?? "")
   const eliminarArchivo = useEliminarArchivo(id ?? "")
-  const subirArchivo = useSubirArchivo(id ?? "")
   const { data: tecnicos } = useTecnicos()
 
   const [estadoForm, setEstadoForm] = useState({
@@ -131,8 +129,6 @@ export function ReporteDetailView() {
   }
 
   const nuevaResolucion = !!item && !["resuelto", "cerrado"].includes(item.estado) && ["resuelto", "cerrado"].includes(estadoForm.estado)
-
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Estado vacío
   if (!id) {
@@ -215,22 +211,6 @@ export function ReporteDetailView() {
           toast.error((err as Error).message || "Error al cambiar estado"),
       }
     )
-  }
-
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("El archivo excede 10MB")
-      return
-    }
-    subirArchivo.mutate(file, {
-      onSuccess: () => toast.success("Archivo subido"),
-      onError: (err: unknown) =>
-        toast.error((err as Error).message || "Error al subir"),
-    })
-    // Limpiar input
-    if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
   return (
@@ -447,47 +427,21 @@ export function ReporteDetailView() {
             </Card>
           )}
 
-          {/* Archivos adjuntos */}
-          <Card>
-            <CardHeader className="flex-row items-center justify-between space-y-0">
-              <div>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Paperclip className="h-4 w-4 text-muted-foreground" />
-                  Archivos adjuntos
-                </CardTitle>
-                <CardDescription>
-                  {item.archivos.length} archivo(s)
-                </CardDescription>
-              </div>
-              {puedeEditar && (
+          {/* Adjuntos existentes */}
+          {item.archivos.length > 0 && (
+            <Card>
+              <CardHeader className="flex-row items-center justify-between space-y-0">
                 <div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    className="hidden"
-                    onChange={handleFile}
-                    aria-label="Subir archivo"
-                  />
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="gap-2"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={subirArchivo.isPending}
-                  >
-                    <Upload className="h-4 w-4" />
-                    {subirArchivo.isPending ? "Subiendo…" : "Subir archivo"}
-                  </Button>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Paperclip className="h-4 w-4 text-muted-foreground" />
+                    Archivos adjuntos
+                  </CardTitle>
+                  <CardDescription>
+                    {item.archivos.length} archivo(s)
+                  </CardDescription>
                 </div>
-              )}
-            </CardHeader>
-            <CardContent>
-              {item.archivos.length === 0 ? (
-                <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed py-6 text-center text-muted-foreground">
-                  <Paperclip className="h-6 w-6" />
-                  <p className="text-xs">Sin archivos adjuntos</p>
-                </div>
-              ) : (
+              </CardHeader>
+              <CardContent>
                 <ul className="max-h-72 divide-y overflow-y-auto scrollbar-thin">
                   {item.archivos.map((a) => (
                     <li
@@ -535,9 +489,9 @@ export function ReporteDetailView() {
                     </li>
                   ))}
                 </ul>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* RIGHT */}

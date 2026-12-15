@@ -18,11 +18,13 @@ const files = {
   erase: "src/app/api/auth/me/eliminar/route.ts",
   users: "src/app/api/usuarios/route.ts",
   user: "src/app/api/usuarios/[id]/route.ts",
+  restore: "src/app/api/usuarios/[id]/restaurar/route.ts",
 }
 const sources = Object.fromEntries(await Promise.all(Object.entries(files).map(async ([key, file]) =>
   [key, stripTypeScriptTypes(await readFile(new URL(file, root), "utf8"))])))
 
-async function setup({ role = "tecnico", permisos = null, authenticated = true, own = true, reporte = {} } = {}) {
+async function setup({ role = "tecnico", permisos = null, authenticated = true, own = true, reporte = {},
+  target = { id: "target", role: "tecnico", activo: true } } = {}) {
   const user = { id: "me", role, permisos, activo: true }
   const report = { id: "report", creadoPorId: own ? "me" : "other", tecnicoAsignadoId: "old-tech", estado: "pendiente", descripcion: "impresora", ...reporte }
   const writes = []
@@ -50,7 +52,7 @@ async function setup({ role = "tecnico", permisos = null, authenticated = true, 
       count: async ({ where }) => where.id.in.length,
       findMany: async ({ where } = {}) => (where?.id?.in ?? []).map((id) => ({ id })),
       findFirst: async () => null,
-      findUnique: async () => ({ id: "target", role: "tecnico", activo: true }),
+      findUnique: async () => target,
       create: async ({ data }) => { writes.push(data); return { ...user, ...data } },
       update: async ({ data }) => { writes.push(data); return { ...user, ...data } },
     },
@@ -289,6 +291,48 @@ test("admin crea y da de baja cuentas técnicas y auditoras", async () => {
   const app = await setup({ role: "admin" })
   assert.equal((await app.call("user", "DELETE")).status, 200)
   assert.deepEqual(app.writes, [{ activo: false }])
+})
+
+for (const role of ["tecnico", "auditor"]) {
+  test(`${role}: no reactiva cuentas por edición ni restauración aunque tenga usuarios.gestionar`, async () => {
+    for (const permisos of [null, '["usuarios.gestionar"]']) {
+      for (const targetRole of ["tecnico", "auditor", "admin"]) {
+        for (const key of ["user", "restore"]) {
+          const app = await setup({ role, permisos, target: { id: "target", role: targetRole, activo: false } })
+          assert.equal((await app.call(key, "PATCH", { activo: true })).status, 403)
+          assert.deepEqual(app.writes, [])
+        }
+      }
+    }
+  })
+}
+
+test("admin restaura cuentas de cualquier rol incluso con permisos personalizados vacíos", async () => {
+  for (const permisos of [null, "[]"]) {
+    for (const role of ["tecnico", "auditor", "admin"]) {
+      const app = await setup({ role: "admin", permisos, target: { id: "target", role, activo: false } })
+      assert.equal((await app.call("restore", "PATCH")).status, 200)
+      assert.deepEqual(app.writes, [{ activo: true }])
+    }
+  }
+})
+
+test("admin también puede reactivar una cuenta no administrativa mediante edición", async () => {
+  const app = await setup({ role: "admin", target: { id: "target", role: "tecnico", activo: false } })
+  assert.equal((await app.call("user", "PATCH", { activo: true })).status, 200)
+  assert.deepEqual(app.writes, [{ activo: true }])
+})
+
+test("restaurar rechaza sesiones ausentes y cuentas inexistentes sin escribir", async () => {
+  for (const [options, status] of [
+    [{ authenticated: false }, 401],
+    [{ role: "admin", target: null }, 404],
+    [{ role: "tecnico", permisos: '["usuarios.gestionar"]', target: null }, 403],
+  ]) {
+    const app = await setup(options)
+    assert.equal((await app.call("restore", "PATCH")).status, status)
+    assert.deepEqual(app.writes, [])
+  }
 })
 
 test("auditor por defecto crea, edita reportes ajenos y asigna técnicos", async () => {

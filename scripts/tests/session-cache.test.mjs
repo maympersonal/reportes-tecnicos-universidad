@@ -12,7 +12,7 @@ const mock = (exports) => new SyntheticModule(Object.keys(exports), function () 
   for (const [key, value] of Object.entries(exports)) this.setExport(key, value)
 })
 
-async function setup() {
+async function setup(apiFetch = async () => ({})) {
   const calls = []
   const writes = []
   const invalidations = []
@@ -28,7 +28,7 @@ async function setup() {
     "zustand/middleware": mock({ persist: (factory) => factory }),
     "@/lib/constants": new SourceTextModule(sources.constants),
     "@/lib/store": new SourceTextModule(sources.store),
-    "@/lib/api": mock({ apiFetch: async (path, options) => { calls.push({ path, options }); return {} } }),
+    "@/lib/api": mock({ apiFetch: async (path, options) => { calls.push({ path, options }); return apiFetch(path, options) } }),
     "@tanstack/react-query": mock({
       useQuery: (options) => options,
       useMutation: (options) => options,
@@ -96,7 +96,7 @@ test("las mutaciones actualizan e invalidan la clave de detalle de su usuario", 
   const { hooks, store, writes, invalidations } = await setup()
   store.getState().setAuth({ id: "ana" }, "token-ana")
   const key = hooks.useReporte("reporte").queryKey
-  const mutations = [hooks.useActualizarReporte("reporte"), hooks.useCambiarEstado("reporte"), hooks.useSubirArchivo("reporte")]
+  const mutations = [hooks.useActualizarReporte("reporte"), hooks.useCambiarEstado("reporte")]
   store.getState().setAuth({ id: "luis" }, "token-luis")
   for (const mutation of mutations) {
     mutation.onSuccess({ item: { id: "reporte" } })
@@ -122,4 +122,48 @@ test("un 401 tardío no cierra la sesión nueva; un 401 actual sí", async (t) =
   respond(new Response('{"error":"Sesión expirada"}', { status: 401 }))
   await assert.rejects(currentRequest, { status: 401 })
   assert.equal(store.getState().user, null)
+})
+
+for (const hook of ["useCambiarPassword", "useActualizarUsuario"]) {
+  const body = hook === "useCambiarPassword"
+    ? { actual: "Anterior2026!", nueva: "Nueva2026!" } : { password: "Nueva2026!" }
+
+  test(`${hook}: cierra la sesión local solo después de guardar la contraseña`, async () => {
+    let resolve
+    const { store, hooks } = await setup(() => new Promise((done) => { resolve = done }))
+    store.getState().setAuth({ id: "ana" }, "token-ana")
+    const pending = hooks[hook]("ana").mutationFn(body)
+    assert.equal(store.getState().token, "token-ana")
+    resolve({ ok: true })
+    await pending
+    assert.equal(store.getState().token, null)
+    assert.equal(store.getState().user, null)
+  })
+
+  test(`${hook}: conserva la sesión si falla el cambio`, async () => {
+    const { store, hooks } = await setup(async () => { throw new Error("Fallo") })
+    store.getState().setAuth({ id: "ana" }, "token-ana")
+    await assert.rejects(hooks[hook]("ana").mutationFn(body), /Fallo/)
+    assert.equal(store.getState().token, "token-ana")
+  })
+
+  test(`${hook}: una respuesta tardía no cierra una sesión nueva`, async () => {
+    let resolve
+    const { store, hooks } = await setup(() => new Promise((done) => { resolve = done }))
+    store.getState().setAuth({ id: "ana" }, "token-ana")
+    const pending = hooks[hook]("ana").mutationFn(body)
+    store.getState().setAuth({ id: "ana" }, "token-nuevo")
+    resolve({ ok: true })
+    await pending
+    assert.equal(store.getState().token, "token-nuevo")
+  })
+}
+
+test("Editar otra cuenta o guardar sin contraseña no cierra la sesión local", async () => {
+  const { store, hooks } = await setup()
+  store.getState().setAuth({ id: "ana" }, "token-ana")
+  for (const [id, body] of [["otro", { password: "Nueva2026!" }], ["ana", { name: "Ana" }], ["ana", { password: "" }]]) {
+    await hooks.useActualizarUsuario(id).mutationFn(body)
+    assert.equal(store.getState().token, "token-ana")
+  }
 })

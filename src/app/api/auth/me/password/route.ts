@@ -18,7 +18,11 @@ export async function PATCH(req: NextRequest) {
   if (!val.ok) {
     return NextResponse.json({ error: "Contraseña nueva débil", reglas: val.reglas }, { status: 400 })
   }
-  await db.user.update({ where: { id: me.id }, data: { password: hashPassword(String(nueva)) } })
-  // Invalidar otras sesiones (opcional): mantenemos la actual
+  const password = hashPassword(String(nueva))
+  await db.$transaction(async (tx) => {
+    await tx.user.update({ where: { id: me.id }, data: { password } })
+    // Revocar todas las sesiones de la cuenta, incluida la solicitud actual.
+    await tx.session.deleteMany({ where: { userId: me.id } })
+  })
   return NextResponse.json({ ok: true })
 }

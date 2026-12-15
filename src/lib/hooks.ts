@@ -91,8 +91,14 @@ export function useLogin() {
 // Cambiar propia contraseña
 export function useCambiarPassword() {
   return useMutation({
-    mutationFn: async (body: { actual: string; nueva: string }) =>
-      apiFetch(`/auth/me/password`, { method: "PATCH", body: JSON.stringify(body) }),
+    mutationFn: async (body: { actual: string; nueva: string }) => {
+      const { sessionVersion } = useAppStore.getState()
+      const res = await apiFetch(`/auth/me/password`, { method: "PATCH", body: JSON.stringify(body) })
+      if (useAppStore.getState().sessionVersion === sessionVersion) {
+        useAppStore.getState().logout()
+      }
+      return res
+    },
   })
 }
 
@@ -206,22 +212,6 @@ export function useEliminarReporte() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["reportes"] })
       qc.invalidateQueries({ queryKey: ["estadisticas"] })
-    },
-  })
-}
-
-export function useSubirArchivo(id: string) {
-  const userId = useAppStore((s) => s.user?.id)
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (file: File) => {
-      const fd = new FormData()
-      fd.append("file", file)
-      const { apiUpload } = await import("@/lib/api")
-      return apiUpload<{ item: ReporteFull }>(`/reportes/${id}/subir-archivo`, fd)
-    },
-    onSuccess: (res) => {
-      qc.setQueryData(["reporte", userId, id], res)
     },
   })
 }
@@ -387,7 +377,15 @@ export function useCrearUsuario() {
 export function useActualizarUsuario(id: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (body: Record<string, unknown>) => apiFetch<{ item: CurrentUser }>(`/usuarios/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    mutationFn: async (body: Record<string, unknown>) => {
+      const { user, sessionVersion } = useAppStore.getState()
+      const res = await apiFetch<{ item: CurrentUser }>(`/usuarios/${id}`, { method: "PATCH", body: JSON.stringify(body) })
+      if (user?.id === id && typeof body.password === "string" && body.password.length > 0
+        && useAppStore.getState().sessionVersion === sessionVersion) {
+        useAppStore.getState().logout()
+      }
+      return res
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["usuarios"] }),
   })
 }

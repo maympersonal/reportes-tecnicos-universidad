@@ -304,7 +304,7 @@ export function UsuariosView() {
             <p className="text-xs text-muted-foreground">
               {tab === "activas"
                 ? "Cuentas activas en el sistema."
-                : "Cuentas inactivas (dadas de baja). Puedes restaurarlas."}
+                : "Cuentas inactivas (dadas de baja). Solo el administrador puede restaurarlas."}
               {" · "}
               {items.length} usuario(s) listado(s)
             </p>
@@ -527,7 +527,7 @@ export function UsuariosView() {
                                     </AlertDialogContent>
                                   </AlertDialog>
                                 )
-                              ) : (
+                              ) : user?.role === "admin" ? (
                                 <Button
                                   variant="ghost"
                                   size="sm"
@@ -539,7 +539,7 @@ export function UsuariosView() {
                                   <RotateCcw className="h-3.5 w-3.5" />
                                   <span className="hidden md:inline">Restaurar</span>
                                 </Button>
-                              )}
+                              ) : null}
                             </div>
                           </TableCell>
                         </TableRow>
